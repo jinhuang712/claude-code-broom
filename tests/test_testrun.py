@@ -40,6 +40,12 @@ class TestRunCase(NoWaveCase):
         """The PreToolUse hook for a Bash command."""
         return self.commit(r, command)
 
+    def ran(self, r: Path, command: str) -> dict:
+        """The PostToolUse hook for a Bash command that exited 0."""
+        return self.hook("test-ran", {"session_id": "s1", "cwd": str(r), "hook_event_name": "PostToolUse",
+                                      "tool_name": "Bash", "tool_input": {"command": command},
+                                      "tool_use_id": uuid.uuid4().hex})
+
     def failed(self, r: Path, command: str, error: str = "Exit code 1\nFAILED") -> dict:
         """The PostToolUseFailure hook for a Bash command that exited non-zero."""
         return self.hook("test-failed", {"session_id": "s1", "cwd": str(r), "hook_event_name": "PostToolUseFailure",
@@ -69,6 +75,23 @@ class NotedTest(TestRunCase):
         r = self.code_repo()
         for command in NO_RUNNERS + ("git status",):
             self.assertEqual(self.bash(r, command).get("hookSpecificOutput", {}).get("permissionDecision"), None)
+        self.assertEqual(self.runs(), [])
+
+    def test_a_test_command_that_exited_0_is_noted_again_with_the_content_it_left(self) -> None:
+        r = self.code_repo()
+        self.bash(r, "pytest -q")
+        (r / "a.py").write_text("x = 2\n")
+        self.assertEqual(self.ran(r, "pytest -q"), {})
+        before, after = self.runs()
+        self.assertEqual((before["cmd"], after["cmd"]), ("pytest -q", "pytest -q"))
+        self.assertNotIn("a.py", before["repos"][0]["dirty"])
+        self.assertIn("a.py", after["repos"][0]["dirty"])
+        self.assertNotIn("exit", after)
+
+    def test_a_command_that_exited_0_and_is_no_test_run_is_not_noted(self) -> None:
+        r = self.code_repo()
+        for command in NO_RUNNERS + ("git status",):
+            self.assertEqual(self.ran(r, command), {}, command)
         self.assertEqual(self.runs(), [])
 
     def test_a_failed_test_command_is_noted_with_its_exit_code(self) -> None:
@@ -109,11 +132,12 @@ class NotedTest(TestRunCase):
         r = self.code_repo()
         payload = {"session_id": "s1", "cwd": str(r), "tool_name": "Bash", "tool_input": {"command": "npm test"},
                    "tool_use_id": "toolu_01"}
-        for script, more in (("commit.sh", {}), ("failed.sh", {"error": "Exit code 7\nboom"})):
+        for script, more in (("commit.sh", {}), ("ran.sh", {}), ("failed.sh", {"error": "Exit code 7\nboom"})):
             out = subprocess.run([str(ROOT / "hooks" / script)], input=json.dumps({**payload, **more}, separators=(",", ":")),
                                  capture_output=True, text=True, env=self.env, cwd=r)
             self.assertEqual((out.returncode, out.stdout, out.stderr), (0, "", ""), script)
-        self.assertEqual([(x["cmd"], x.get("exit")) for x in self.runs()], [("npm test", None), ("npm test", "Exit code 7")])
+        self.assertEqual([(x["cmd"], x.get("exit")) for x in self.runs()],
+                         [("npm test", None), ("npm test", None), ("npm test", "Exit code 7")])
 
     def test_a_test_command_loads_no_commit_check_and_a_commit_does(self) -> None:
         r = self.code_repo()
@@ -126,7 +150,7 @@ class NotedTest(TestRunCase):
 
 
 class PrefilterTest(TestRunCase):
-    """hooks/commit.sh and hooks/failed.sh leave before Python starts for a command that can't be a test run. The
+    """hooks/commit.sh, hooks/ran.sh and hooks/failed.sh leave before Python starts for a command that can't be a test run. The
     scripts run with a PATH that has no python3: a call that reaches Python fails with 127."""
 
     def reaches_python(self, script: str, repo: Path, command: str, separators: tuple = (",", ":")) -> bool:
@@ -144,13 +168,14 @@ class PrefilterTest(TestRunCase):
 
     def test_a_call_reaches_python_when_it_may_commit_or_run_tests_and_not_otherwise(self) -> None:
         r = self.code_repo()
-        for script in ("commit.sh", "failed.sh"):
+        for script in ("commit.sh", "ran.sh", "failed.sh"):
             for command in ("npm test", "pytest -q", "go test ./...", "make test", "python3 tests/run.py", "jest",
                             "tox", "nox -s x", "mocha", "vitest run", "ls tests/"):
                 self.assertTrue(self.reaches_python(script, r, command), f"{script}: {command}")
             for command in ("ls -la", "echo hello", "git status", "cat README.md", "rg foo src"):
                 self.assertFalse(self.reaches_python(script, r, command), f"{script}: {command}")
         self.assertTrue(self.reaches_python("commit.sh", r, "git commit -m x"))
+        self.assertFalse(self.reaches_python("ran.sh", r, "git commit -m x"), "a commit is no test run")
         self.assertFalse(self.reaches_python("failed.sh", r, "git commit -m x"), "a failed commit is no test run")
 
     def test_json_with_spaces_is_read_too(self) -> None:
@@ -167,6 +192,7 @@ class PrefilterTest(TestRunCase):
     def test_a_repo_that_names_test_commands_lets_every_call_through_to_python(self) -> None:
         r = self.code_repo(**{".broom.json": '{\n  // mine\n  "test_commands": ["just check"]\n}'})
         self.assertTrue(self.reaches_python("commit.sh", r, "just check"))
+        self.assertTrue(self.reaches_python("ran.sh", r, "just check"))
         self.assertTrue(self.reaches_python("failed.sh", r, "just check"))
         sub = r / "sub"
         sub.mkdir()
@@ -189,8 +215,11 @@ class PrefilterTest(TestRunCase):
         (group,) = hooks["PostToolUseFailure"]
         (hook,) = group["hooks"]
         self.assertEqual((group["matcher"], hook["timeout"]), ("Bash", 30))
-        self.assertTrue((ROOT / "hooks" / "failed.sh").exists())
-        self.assertTrue(os.access(ROOT / "hooks" / "failed.sh", os.X_OK))
+        (after,) = [g for g in hooks["PostToolUse"] if g["matcher"] == "Bash"]
+        (hook_after,) = after["hooks"]
+        self.assertEqual((hook_after["command"], hook_after["timeout"]), ('"${CLAUDE_PLUGIN_ROOT}/hooks/ran.sh"', 30))
+        for script in ("failed.sh", "ran.sh"):
+            self.assertTrue(os.access(ROOT / "hooks" / script, os.X_OK), script)
 
 
 if __name__ == "__main__":

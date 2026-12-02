@@ -6,6 +6,16 @@
 
 ---
 
+## 0.32.3 — 2026-12-03
+
+---
+
+### Fixed
+
+- A Bash command that rewrites code and then runs the tests counts that code as tested. broom noted the run only before the command, with the code from before the rewrite, so the turn's end asked for the same tests again. A hook after each Bash command that exited 0 now notes the run again, with the code as the command left it, at about 5 ms for a call that is no test run (decision 055).
+
+---
+
 ## 0.32.2 — 2026-11-27
 
 ---

@@ -144,3 +144,16 @@
 - created: 2026-11-27
 - found: a real Go repo's report on 0.32.1
 - related: [046: A known issue never expires](../specs/decisions/046-known-issues-never-expire.md)
+
+---
+
+### [P2][IDEA] Each hook's wall time from Claude Code's own records
+
+- description:
+  - The ledger holds the seconds of each check that ran a tool, and nothing of a hook that ran none.
+  - Claude Code's session transcript holds the time of each Stop hook, and of each hook that printed, with its event. A hook that printed nothing leaves no time there.
+  - `broom report` could read the transcripts of a repo's sessions and give each hook's time per event: median, worst and total, beside the session's own length.
+  - A look on 2026-12-03 needed throwaway scripts for this, to show that broom's hooks were a small part of a slow session's time.
+- created: 2026-12-03
+- found: the look at a slow session on 2026-12-03
+- related: [F9: Record](../features/F9-record.md)

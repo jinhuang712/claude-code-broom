@@ -5,7 +5,9 @@ already sees every Bash call before it runs (the PreToolUse hook, hooks/commit.s
 
 - started: the PreToolUse hook notes a command that is a test run (testcmd) for the session: a line with the time, the
   command and what content it tests (testtree) in the session's `test-runs.jsonl`, kept across its turns (the newest
-  MAX_RUNS), since content tested at an earlier turn is tested. No hook runs after every Bash call.
+  MAX_RUNS), since content tested at an earlier turn is tested.
+- ran: PostToolUse fires after a command that exited 0, and notes the same run again with the content as the command left
+  it: a command that rewrites code and then runs the tests tested the rewritten code, which the note before it can't see.
 - failed: PostToolUseFailure fires after a command that exited non-zero, and notes the same command with its error's first
   line (`Exit code 1`). A test command that started and has no such note after it counts as passed.
 
@@ -90,6 +92,15 @@ def hook_pre_bash(data: dict) -> None:
         note_start(data, command, dirs)
 
 
+def hook_ran(data: dict) -> None:
+    """PostToolUse on Bash: note a test command that exited 0 again, with the content it left, which is the content the
+    tests ran on when they ran last in the command (decision 055)."""
+    command = command_of(data)
+    dirs = run_dirs(data, command) if command else []
+    if dirs:
+        note_start(data, command, dirs)
+
+
 def hook_failed(data: dict) -> None:
     """PostToolUseFailure on Bash: note that a test command failed, with the first line of its error (`Exit code 1`)."""
     command = command_of(data)
@@ -102,8 +113,9 @@ def hook_failed(data: dict) -> None:
 
 
 def runs_of(d: Path) -> List[dict]:
-    """The test runs noted in the session of the turn in `d`, its earlier turns' too: a row with `t`, `cmd` and `repos` for each that started, and one with `exit`
-    besides for each that failed, in the order they were noted."""
+    """The test runs noted in the session of the turn in `d`, its earlier turns' too: a row with `t`, `cmd` and `repos` for
+    each that started and again for each that exited 0, and one with `exit` besides for each that failed, in the order
+    they were noted."""
     return [r for r in ledger.read(d / ledger.RUNS) if isinstance(r.get("t"), (int, float)) and "cmd" in r]
 
 

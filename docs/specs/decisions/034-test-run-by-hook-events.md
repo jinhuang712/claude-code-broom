@@ -33,3 +33,5 @@ An accept of this finding holds for its turn only. It is written to the record, 
 A test command is known by its words, from a list of runners and what a repo names in `test_commands`, so a runner of a project's own can go unseen until it is named. A test run in the background or piped into another command exits 0 as far as the hook can tell, so it counts as passed.
 
 Until 0.30.2 the notes were cleared at each prompt, so a run in a worktree at one turn didn't count once a later turn landed the same content on the main checkout, against "whenever that was". A session now keeps its newest 200 runs across its turns.
+
+A command that rewrote code and then ran the tests read as a change after the run, since its note held the code from before the command. Since 0.32.3 a hook after every Bash call notes the run again: [055: A test run is noted again after its command](055-a-test-run-is-noted-again-after-its-command.md).

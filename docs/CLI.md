@@ -313,7 +313,7 @@ With `--only function_lines` or `--only type_lines` alone, the list goes on unde
 
 `broom hook <event>` handles one hook event. It is left out of `--help`.
 
-The 10 events: `commit` · `edit` · `prompt` · `answer` · `stop` · `subagent-stop` · `session` · `session-scan` · `pre-commit` · `test-failed`.
+The 11 events: `commit` · `edit` · `prompt` · `answer` · `stop` · `subagent-stop` · `session` · `session-scan` · `pre-commit` · `test-ran` · `test-failed`.
 
 **Called by**: Claude Code through `hooks/hooks.json`, and git through the pre-commit script.
 

@@ -1,5 +1,6 @@
-# Whether a Bash call can be a test run, for hooks/commit.sh and hooks/failed.sh, which leave before Python starts when it
-# cannot. Sourced, and made of what the shell does itself (parameter expansion, case, read), so it starts no process.
+# Whether a Bash call can be a test run, for hooks/commit.sh, hooks/ran.sh and hooks/failed.sh, which leave before Python
+# starts when it cannot. Sourced, and made of what the shell does itself (parameter expansion, case, read), so it starts no
+# process.
 #
 # It is a prefilter: it may say yes to a command that is none (`ls tests/`), and Python then reads the command's words;
 # it must never say no to a test run. So it looks for the runners' own words in the command alone (the cwd and the

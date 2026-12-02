@@ -297,7 +297,7 @@ At a turn's end, a turn that changed code has work left over in 2 cases:
 - A code file the turn changed holds content that no test run tested, and the block names up to three such files.
 - The last test run failed, and the block names its exit code and its command.
 
-It stops the turn's end like any finding, and passes when the tests ran and passed, by an accept with a reason or by a question to the user. An accept holds for that turn only. broom looks for the trace and runs no test itself. It judges by content and not by time, so code tested in a worktree and merged afterwards, in a later turn too, counts as tested. It knows a test run by the words of the command, from a list of runners and from what `.broom.json` names in `test_commands`.
+It stops the turn's end like any finding, and passes when the tests ran and passed, by an accept with a reason or by a question to the user. An accept holds for that turn only. broom looks for the trace and runs no test itself. It judges by content and not by time, so code tested in a worktree and merged afterwards, in a later turn too, counts as tested. It notes a test run before its command and again after it, so a command that rewrites code and then runs the tests counts that code as tested. It knows a test run by the words of the command, from a list of runners and from what `.broom.json` names in `test_commands`.
 
 It applies where the repo tracks a test file, and at the main session's end only. `smells_off: ["tests_not_run"]` turns it off.
 
@@ -305,11 +305,13 @@ It applies where the repo tracks a test file, and at the main session's end only
 
 - A test run in the background, or piped into another command, counts as passed.
 - A runner of a project's own goes unseen until `test_commands` names it. The block's fix line says so where the repo names none.
-- A command that rewrites code and then runs the tests reads as a change after the run.
+- A command that runs the tests and then rewrites code counts the rewrite as tested.
 
 - **Stance**: [At three moments of Claude's flow](../PHILOSOPHY.md#when-may-a-check-interrupt)
 - **How it works**: [Turn end](../specs/turn-end.md)
-- **Why**: [034: A test run is known by the hook events of its command, and its accept holds for one turn](../specs/decisions/034-test-run-by-hook-events.md)
+- **Why**:
+  - [034: A test run is known by the hook events of its command, and its accept holds for one turn](../specs/decisions/034-test-run-by-hook-events.md)
+  - [055: A test run is noted again after its command](../specs/decisions/055-a-test-run-is-noted-again-after-its-command.md)
 
 ---
 

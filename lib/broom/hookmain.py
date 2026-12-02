@@ -16,7 +16,7 @@ from .hooktrace import watch
 from .state import read_hook_input, warn
 
 EVENTS = ("commit", "pre-commit", "edit", "prompt", "answer", "stop", "subagent-stop", "session", "session-scan",
-          "test-failed")
+          "test-ran", "test-failed")
 
 
 def give_up_after(seconds: float, event: str) -> None:
@@ -45,6 +45,9 @@ def handler(event: str) -> Callable[[dict], None]:
     if event == "answer":  # UserPromptSubmit, synchronous, only while a question waits (hooks/prompt.sh)
         from .comeback import hook_answer
         return hook_answer
+    if event == "test-ran":  # PostToolUse on Bash
+        from .testrun import hook_ran
+        return hook_ran
     if event == "test-failed":  # PostToolUseFailure on Bash
         from .testrun import hook_failed
         return hook_failed

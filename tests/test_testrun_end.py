@@ -43,6 +43,15 @@ class TurnEndTest(TestRunCase):
         self.assertIn(f"{NOT_RUN_LINE}: a.py", out["reason"])
         self.assertIn("Block 1 of 3", out["reason"])
 
+    def test_a_command_that_rewrites_code_and_then_runs_the_tests_counts_that_code_as_tested(self) -> None:
+        r = self.code_repo()
+        self.new_turn(r)
+        command = "python3 - <<'EOF'\nopen('a.py', 'w').write('x = 2\\n')\nEOF\npython3 -m pytest -q"
+        self.bash(r, command)  # before the command: a.py still holds what the turn started with
+        (r / "a.py").write_text("x = 2\n")  # the command rewrites a.py, then the tests pass
+        self.ran(r, command)
+        self.assertEqual(self.stop(r), {})
+
     def test_a_test_run_on_the_content_before_the_change_is_no_trace_of_it(self) -> None:
         r = self.code_repo()
         self.bash(r, "pytest")
