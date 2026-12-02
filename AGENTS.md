@@ -2,7 +2,7 @@
 
 This file holds what an agent cannot learn by reading the code: how the work on broom goes.
 
-**Read again after a compaction.** When the window is new or was compacted, read the what-we-build skill and every guide in full if it is installed, then every doc in the read order, before anything else.
+**Read again after a compaction.** When the window is new or was compacted, read this file and the docs of the read order the task needs before anything else, and the what-we-build skill and every guide in full before you write or restructure a doc, if it is installed.
 
 ---
 
@@ -60,10 +60,12 @@ The other docs are read when the work needs them.
 
 The handbook is [CONTRIBUTING.md](docs/CONTRIBUTING.md): how to set up, run the checks and land a change.
 
-20 rules:
+22 rules:
 
 - [MUST] follow these rules strictly unless the user rejects one.
-- [MUST] read every doc you work on in full.
+- [MUST] read a doc in full before you write or restructure it.
+- [MUST] read a doc's outline and the section you change before a small edit such as a mark or one item.
+- [MUST] update ROADMAP in the same change whenever work is agreed, starts or lands.
 - [MUST] work in a worktree inside this repo.
 - [MUST] land a worktree on the branch it was forked from by fast-forward.
 - [MUST] run the checks in CONTRIBUTING before a change lands.
@@ -76,7 +78,7 @@ The handbook is [CONTRIBUTING.md](docs/CONTRIBUTING.md): how to set up, run the 
 - [MUST] turn a script written to count or check something in a repo into a broom command, or into a TODO item.
 - [MUST] measure this repo with broom when a stage ends, and record the gain against the baseline in `report/ratchet/`.
 - [NEVER] give a doc to a subagent to read or write.
-- [NEVER] use a script or a search in place of reading a doc in full.
+- [NEVER] use a script or a search in place of reading what you change.
 - [NEVER] check the goals for a small change.
 - [NEVER] bump X.
 - [NEVER] force a push.
@@ -126,7 +128,7 @@ Read only the docs the work needs.
 ```
 What do you read?
 ├── Your window is new or was compacted
-│   └── read again as the rule at the top says, then every doc in the read order
+│   └── read again as the rule at the top says
 ├── You need to know where things stand
 │   └── scan ROADMAP · ISSUES · TODO · GOALS
 ├── You are about to change something
