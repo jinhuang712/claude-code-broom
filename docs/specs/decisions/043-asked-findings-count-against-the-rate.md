@@ -37,3 +37,5 @@ The fix rate of the ledger of 2026-11-26 reads 51% where it read 81%.
 A question the user is still thinking about counts against its rule until a check finds the finding gone. The rate covers 30 days, so a fresh question weighs little.
 
 The ledger is unchanged: an `ask` line is still no outcome, and the gate is unchanged too.
+
+Since 2026-12-10 only a finding broom blocked counts, by [058: The fix rate counts only what broom blocked](058-the-fix-rate-counts-what-broom-blocked.md).

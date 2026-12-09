@@ -86,7 +86,7 @@ The notes are cleared at the next prompt. With `check_on` at `commit` no stop ho
 
 ## The report
 
-`broom report` counts distinct findings by repo and key, each by how it ended last: fixed, let through or still open. A finding blocked three times and then fixed counts once as blocked and once as fixed.
+`broom report` counts distinct findings by repo and key, each by how it ended last: fixed, let through or still open. A finding counts from its first block line in the window on. A fix or a pass with no block before it is counted apart, outside the rate, since the window can't show what Claude was shown. A finding blocked three times and then fixed counts once as blocked and once as fixed.
 
 The fix rate is the fixed over the fixed, the let through and the still open that the user was asked about. A question that nothing ended counts against its rule, since the code still holds the finding, and it stays among the open ones, as `38 (asked 36)`. A finding still open that nobody asked about counts against no rule. A block of self-waivers gives their count by kind and the notes of the config ones. The lines of nits are written and not yet shown.
 
@@ -95,6 +95,7 @@ The run lines give the seconds of a whole check, grouped by moment: git's hook a
 Without paths and with `--all`, a repo in a temporary folder is left out: the system's temporary folder, `/tmp` and `/var/folders`, as given and resolved. The first line says how many were left out.
 
 - [043: A question that nothing ended counts against its rule](decisions/043-asked-findings-count-against-the-rate.md)
+- [058: The fix rate counts only what broom blocked](decisions/058-the-fix-rate-counts-what-broom-blocked.md)
 
 ---
 

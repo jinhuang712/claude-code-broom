@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- `broom report` counts only the findings broom blocked, so the fix rate says what Claude did with what it was shown. A fix or a pass with no block before it in the period, such as one an older broom blocked without a block line, or a give-up of a finding Claude never saw, is counted apart on one line, outside the rate. The fix rate of the author's ledger since 0.29.0 reads 57% where it read 65% (decision 058).
 - A turn's end that gives up counts as `gave-up` only what its last block showed Claude. A finding that only the fourth check found, as when a fixed build error lets a linter run at last, was counted as given up though Claude never saw it, and pulled its rule's fix rate down. The user's line now names such findings apart, and the record holds nothing for them until a check blocks on them.
 
 ---

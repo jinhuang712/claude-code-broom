@@ -53,7 +53,7 @@ When a turn let something through, the user sees one line at its end, such as `b
 
 `--all` covers every repo but those in a temporary folder, where only a test or a trial puts one, and says how many it left out.
 
-A finding counts once, however often it was blocked. A finding put to the user and not yet fixed or accepted stays among the open ones, marked as asked, and counts against its rule's fix rate, since the code still holds it.
+A finding counts once, however often it was blocked, and only once broom blocked it: the fix rate says what Claude did with what it was shown. A finding that ended with no block in the period, such as one an older broom blocked without a block line, is counted apart on one line, outside the rate. A finding put to the user and not yet fixed or accepted stays among the open ones, marked as asked, and counts against its rule's fix rate, since the code still holds it.
 
 1 gap:
 
@@ -61,7 +61,9 @@ A finding counts once, however often it was blocked. A finding put to the user a
 
 - **Commands**: [broom report](../CLI.md#broom-report)
 - **How it works**: [Record](../specs/record.md)
-- **Why**: [043: A question that nothing ended counts against its rule](../specs/decisions/043-asked-findings-count-against-the-rate.md)
+- **Why**:
+  - [043: A question that nothing ended counts against its rule](../specs/decisions/043-asked-findings-count-against-the-rate.md)
+  - [058: The fix rate counts only what broom blocked](../specs/decisions/058-the-fix-rate-counts-what-broom-blocked.md)
 
 ---
 

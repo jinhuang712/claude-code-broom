@@ -3,7 +3,9 @@ from a broom version on.
 
 A finding counts once: the ledger holds a block line each time a commit or a turn's end is blocked on it, and the
 report counts the distinct findings, (repo, key), each by how it ended last: fixed, let through (with its `how`), or
-still open (blocked, and neither fixed nor let through yet). A finding the user was asked about (an `ask` line) is no
+still open (blocked, and neither fixed nor let through yet). Only a finding broom blocked counts (decision 058): the
+rate says what Claude did with what it was shown. One that ended with no block in the window, such as one an older
+broom blocked without a block line the ledger keeps, is counted apart, outside the rate. A finding the user was asked about (an `ask` line) is no
 outcome: it stays open until it is fixed or let through. The fix rate is fixed over fixed, let through and still open
 after a question, so a question that nothing ended counts against its rule, and one still open otherwise doesn't
 (decision 043). The self-waivers, changes that loosened the bar, are counted by kind beside that, with what each
@@ -93,18 +95,32 @@ def window(since: Optional[str], repos: Optional[Set[str]], narrow: Dict[str, Li
 
 
 def ended(rows: Iterable[dict]) -> Dict[Tuple[str, str], dict]:
-    """Each finding of the rows, by (repo, key), with what it was, how it ended last and whether the user was `asked`
-    about it."""
+    """Each finding the rows show broom blocked, by (repo, key), with what it was, how it ended last and whether the
+    user was `asked` about it. A fix or a pass counts from the finding's first block on."""
     out: Dict[Tuple[str, str], dict] = {}
     for r in rows:
-        if r.get("event") == "ask" and (str(r.get("repo")), r.get("key")) in out:
-            out[(str(r.get("repo")), r["key"])]["asked"] = True
-        if r.get("event") not in OUTCOMES or not r.get("key"):
+        k = (str(r.get("repo")), str(r.get("key") or ""))
+        if r.get("event") == "ask" and k in out:
+            out[k]["asked"] = True
+        if r.get("event") not in OUTCOMES or not r.get("key") or (r["event"] != "block" and k not in out):
             continue
-        f = out.setdefault((str(r.get("repo")), r["key"]), {"tool": r.get("tool", "?"), "rule": r.get("rule", "?")})
+        f = out.setdefault(k, {"tool": r.get("tool", "?"), "rule": r.get("rule", "?")})
         f["outcome"] = OUTCOMES[r["event"]]
         f["how"] = r.get("how") if r["event"] == "pass" else None
     return out
+
+
+def unblocked(rows: Iterable[dict], found: Dict[Tuple[str, str], dict]) -> Dict[str, int]:
+    """How the findings of the rows that ended with no block before them (none of `found`) ended last: `fixed`, as one
+    blocked before the window or by an older broom whose block line the ledger lacks, or `let_through`, as what a
+    turn's end gave up on before 0.32.6 though Claude never saw it."""
+    last: Dict[Tuple[str, str], str] = {}
+    for r in rows:
+        k = (str(r.get("repo")), str(r.get("key") or ""))
+        if r.get("event") in ("fix", "pass") and r.get("key") and k not in found:
+            last[k] = "fixed" if r["event"] == "fix" else "let_through"
+    counts = Counter(last.values())
+    return {"fixed": counts["fixed"], "let_through": counts["let_through"]}
 
 
 def rate(fixed: int, through: int) -> Optional[float]:
@@ -187,7 +203,7 @@ def report(roots: List[Path], since: Optional[str] = None) -> dict:
     rows = [r for r in rows if str(r.get("repo")) not in left]
     found = ended(rows)
     return {"since": since, "repos": sorted(repos) if repos is not None else "all", "left_out": len(left),
-            "tracked_out": tracked, **tally(found.values()),
+            "tracked_out": tracked, **tally(found.values()), "unblocked": unblocked(rows, found),
             "rules": by_rule(found), "skips": skips(rows), "seconds": seconds(rows), "checks": whole_checks(rows),
             "waivers": waivers(rows), "errors": sum(1 for r in rows if r.get("event") == "error")}
 
@@ -211,6 +227,14 @@ def through_text(t: dict) -> str:
 def open_text(t: dict) -> str:
     """The count of open findings, with how many of them the user was asked about."""
     return f"{t['open']} (asked {t['open_asked']})" if t["open_asked"] else str(t["open"])
+
+
+def unblocked_line(data: dict) -> List[str]:
+    """The line for the findings that ended with no block, outside the fix rate; none when there are none."""
+    u = data.get("unblocked") or {}
+    if not (u.get("fixed") or u.get("let_through")):
+        return []
+    return [f"ended with no block, outside the fix rate: fixed {u['fixed']}, let through {u['let_through']}"]
 
 
 def rule_rows(rules: List[dict]) -> List[str]:
@@ -252,13 +276,13 @@ def render(data: dict) -> str:
     if data.get("tracked_out"):
         where += f" ({data['tracked_out']} left out: git tracks its .broom/, which came with the repo)"
     period = f"since {data['since']}" if data["since"] else "in the whole record"
-    if not (data["blocked"] or data["skips"] or data["seconds"] or data["checks"] or data["errors"]
-            or data["waivers"]["count"]):
+    if not (data["blocked"] or unblocked_line(data) or data["skips"] or data["seconds"] or data["checks"]
+            or data["errors"] or data["waivers"]["count"]):
         return f"broom: nothing recorded for {where} {period}"
     asked = f"asked the user {data['asked']}, " if data["asked"] else ""
     out = [f"broom report: {where}, {period}",
            f"blocked {data['blocked']}, fixed {data['fixed']}, let through {data['let_through']}, "
-           f"still open {open_text(data)}, {asked}fix rate {percent(data['fix_rate'])}"]
+           f"still open {open_text(data)}, {asked}fix rate {percent(data['fix_rate'])}", *unblocked_line(data)]
     sections = [("By rule (each finding counts once; fix rate is fixed over fixed, let through and still open after a "
                  "question):",
                  [f"  {row}" for row in rule_rows(data["rules"])] if data["rules"] else []),

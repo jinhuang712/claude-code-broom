@@ -119,6 +119,21 @@ class ReportTest(LedgerCase):
                          (3, 3, {"retry": 1, "denials": 1, "stop-again": 1}))
         self.assertIn("(denials 1, retry 1, stop-again 1)", self.cli(r, "report").stdout)
 
+    def test_only_what_broom_blocked_counts_in_the_rate_and_the_rest_is_told_apart(self) -> None:
+        r = self.repo({"a.py": "x = 1\n"})
+        ledger.write([self.row(r, "block", "k1"), self.row(r, "fix", "k1"),
+                      self.row(r, "fix", "k2"),  # blocked by an older broom, whose block line the ledger lacks
+                      self.row(r, "pass", "k3", "unused", "golangci-lint", how="gave-up"),  # never shown: before 0.32.6
+                      self.row(r, "fix", "k4"), self.row(r, "block", "k4")])  # ended once unblocked, then blocked
+        data = self.report(r)
+        self.assertEqual((data["blocked"], data["fixed"], data["let_through"], data["open"], data["fix_rate"]),
+                         (2, 1, 0, 1, 1.0), "k1 and k4: the rate says what Claude did with what it was shown")
+        self.assertEqual(data["unblocked"], {"fixed": 1, "let_through": 1})
+        self.assertEqual([x["rule"] for x in data["rules"]], ["F401"], "a rule broom never blocked has no rate")
+        text = self.cli(r, "report").stdout
+        self.assertIn("blocked 2, fixed 1, let through 0, still open 1, fix rate 100%\n"
+                      "ended with no block, outside the fix rate: fixed 1, let through 1", text)
+
     def test_a_finding_blocked_three_times_and_then_fixed_counts_once(self) -> None:
         r = self.repo({"a.py": "x = 1\n"})
         self.huge(r)

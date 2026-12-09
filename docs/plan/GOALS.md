@@ -237,7 +237,7 @@ How much of what broom blocks gets fixed. A low rate for one rule means the rule
 - [F9.3: Report](../features/F9-record.md#f93-report)
 - [F9.4: Tiers by fix rate](../features/F9-record.md#f94-tiers-by-fix-rate)
 
-**How**: The ledger of the author's machine, read as the fix rate of `broom report --all --since 0.29.0`, once 100 findings have ended. A finding still open after a question to the user counts against its rule, and any other open finding counts against none. The report leaves out the throwaway repos in temporary folders. `--since` splits a rule's numbers at the version the rule changed in.
+**How**: The ledger of the author's machine, read as the fix rate of `broom report --all --since 0.29.0`, once 100 findings have ended. Only a finding broom blocked in the window counts, and one that ended with no block is told apart. A finding still open after a question to the user counts against its rule, and any other open finding counts against none. The report leaves out the throwaway repos in temporary folders. `--since` splits a rule's numbers at the version the rule changed in.
 
 **Formula**:
 
@@ -245,7 +245,9 @@ How much of what broom blocks gets fixed. A low rate for one rule means the rule
 M1 = fixed / (fixed + let through + open after a question)        per rule, and over all rules
 ```
 
-**Last value**: open. Until 0.28.3 on 2026-11-26 a turn that pulled commits was blocked for every finding in them, and the ledger holds one such turn, so the first value was to count from 0.28.3. Lines hold broom's version only from 0.29.0, so `--since` can't tell 0.28.3's lines apart, and the first value counts from 0.29.0.
+**Last value**: 57% on 2026-12-10, by the report of 0.32.6 (decision 058): 451 fixed, 167 let through and 171 still open after a question, of 799 blocked. Counted as before 058, it read 65%: 260 fixes and 46 passes of findings with no block in the window came into it.
+
+Until 0.28.3 on 2026-11-26 a turn that pulled commits was blocked for every finding in them, and the ledger holds one such turn, so the first value was to count from 0.28.3. Lines hold broom's version only from 0.29.0, so `--since` can't tell 0.28.3's lines apart, and the first value counts from 0.29.0.
 
 ---
 
