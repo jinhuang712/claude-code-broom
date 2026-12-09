@@ -3,8 +3,9 @@
 A turn's end blocks like a commit, and stopping again passes nothing: what is left, a hint with the rest, is fixed, or
 accepted with `broom known --accept "<why>"`, or put to the user with `broom known --ask "<question>"`, which blocks
 no more in this turn and opens the user's line with `broom: ... WAITS FOR YOUR ANSWER`. After MAX_BLOCKS blocks broom
-gives up, as it never traps a turn: the turn ends, what is left is on record as `gave-up`, and the user is told in a
-line that opens `broom GAVE UP`. A nit, a slight smell, never blocks: the user's line at the turn's end tells it, once.
+gives up, as it never traps a turn: the turn ends, what the last block showed and is left is on record as `gave-up`,
+and the user is told in a line that opens `broom GAVE UP`. What only that last check found Claude never saw, so it
+is on record as nothing, and the line names it apart. A nit, a slight smell, never blocks: the user's line at the turn's end tells it, once.
 """
 
 from __future__ import annotations
@@ -53,10 +54,13 @@ def names(issues: List[Issue]) -> str:
     return ", ".join(shown) + (f", and {len(ordered) - SHOWN} more" if len(ordered) > SHOWN else "")
 
 
-def gave_up_line(blocking: List[Issue]) -> str:
-    """The line the user sees when broom gives up: it opens so that it can't be missed, and names what is left."""
-    return (f"broom GAVE UP after {MAX_BLOCKS} blocks: {len(blocking)} finding(s) left unfixed and unaccepted: "
-            f"{names(blocking)}")
+def gave_up_line(left: List[Issue], new: Iterable[Issue] = ()) -> str:
+    """The line the user sees when broom gives up: it opens so that it can't be missed, and names what the blocks
+    left, then what only the last check found (`new`), which Claude never saw."""
+    new = list(new)
+    parts = [f"{len(left)} finding(s) left unfixed and unaccepted: {names(left)}"] if left else []
+    parts += [f"{len(new)} new finding(s) the last check found, which Claude never saw: {names(new)}"] if new else []
+    return f"broom GAVE UP after {MAX_BLOCKS} blocks: " + "; ".join(parts)
 
 
 def blocked_in(d: Path) -> List[Path]:
@@ -110,12 +114,18 @@ def forget_turn_blocks(d: Path, waiting: Iterable[str] = ()) -> None:
         save_commits(state, mine)
 
 
+def places(issues: Iterable[Issue]) -> List[List[str]]:
+    """Where each of `issues` is, whatever its message says: its file, tool, rule and the text of its line, as the
+    record tells a finding again (comeback.matches)."""
+    return [[str(i.file.resolve()), i.tool, i.rule, ledger.spot(i.file, i.line) or ""] for i in issues]
+
+
 def block_turn(d: Path, blocking: List[Issue], progress: dict, reason: str, waiting: List[dict]) -> None:
     """Block the turn's end with `reason`, and note what Claude was shown: in gate.json, with the count of blocks in
     `progress`, and in commits.json, for `broom known --accept`, with what waits for the user."""
     found = entries_of(blocking)
     ledger.blocked(found)
-    save_json(d / "gate.json", {**progress, "blocked": found})
+    save_json(d / "gate.json", {**progress, "blocked": found, "places": places(blocking)})
     note_turn_block(d, issues_by_repo(blocking), waiting)
     emit({"decision": "block", "reason": reason})
 
@@ -141,14 +151,20 @@ def end_tail(d: Path, notes: List[str], files: List[Path], told: List[Smell], co
     return "; ".join(parts + ([collapsed_text(collapsed)] if collapsed else []))
 
 
-def give_up(turn: Turn, blocking: List[Issue], tail: str, waiting: List[dict]) -> None:
-    """The turn has been blocked MAX_BLOCKS times and still has findings: end it. What is left is on record as
-    `gave-up`, not known; the repo's last-blocked record lets go of it, so a later `broom known --accept` can't pass it
-    a second time; and the user's line opens with `gave_up_line`, ahead of the rest of the turn's summary, after the
+def give_up(turn: Turn, blocking: List[Issue], tail: str, waiting: List[dict], gate: dict) -> None:
+    """The turn has been blocked MAX_BLOCKS times and still has findings: end it. What the last block showed (`gate`,
+    by key or by place, as a function that grew is the same finding) and is left is on record as `gave-up`, not known. What only this check found Claude never saw, as when
+    a fixed build error lets a linter run at last, so it is on record as nothing: it blocked nothing, and the next
+    check that finds it blocks. The repo's last-blocked record lets go of both, so a later `broom known --accept` can't
+    pass them; and the user's line opens with `gave_up_line`, ahead of the rest of the turn's summary, after the
     question of what waits for their answer."""
-    ledger.let_through(entries_of(blocking), "gave-up", turn.d)
+    keys, where = set(gate.get("blocked") or {}), {tuple(p) for p in gate.get("places") or []}
+    shown = [issue_key(i) in keys or tuple(p) in where for i, p in zip(blocking, places(blocking))]
+    left = [i for i, seen in zip(blocking, shown) if seen]
+    new = [i for i, seen in zip(blocking, shown) if not seen]
+    ledger.let_through(entries_of(left), "gave-up", turn.d)
     forget_turn_blocks(turn.d, [r["key"] for r in waiting])
-    finish(turn.d, turn.root, tail, lead="; ".join(x for x in (asked.lead(waiting), gave_up_line(blocking)) if x))
+    finish(turn.d, turn.root, tail, lead="; ".join(x for x in (asked.lead(waiting), gave_up_line(left, new)) if x))
 
 
 def settle_asks(d: Path, gate: dict, blocking: List[Issue], files: List[Path], notes: List[str]) -> List[dict]:
@@ -180,7 +196,7 @@ def check_turn(turn: Turn, files: List[Path]) -> None:
         return
     blocks = int(gate.get("blocks", 0)) + 1
     if blocks > MAX_BLOCKS:
-        give_up(turn, blocking, end_tail(d, notes, files, told, collapsed), waiting)
+        give_up(turn, blocking, end_tail(d, notes, files, told, collapsed), waiting, gate)
         return
     groups = issues_by_repo(blocking)
     reason = render(turn_head(len(blocking)), blocking, new_notes(d / "notes.json", notes, files[0]), set(files),

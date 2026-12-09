@@ -128,7 +128,7 @@ A blocked finding passes fixed, or after `broom known --accept "<why>"`, which p
 
 ### F2.5.2: A turn can end with a finding open
 
-After three blocks broom gives up, since it never traps a turn for good. Nothing becomes known that way: what is left stays open, the user is told in a line that opens `broom GAVE UP`, and the next commit of that file still stops on it.
+After three blocks broom gives up, since it never traps a turn for good. Nothing becomes known that way: what is left stays open, the user is told in a line that opens `broom GAVE UP`, and the next commit of that file still stops on it. A finding only the last check found is named apart, since Claude never saw it, and it doesn't count as given up.
 
 ---
 

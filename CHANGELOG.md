@@ -6,6 +6,12 @@
 
 ---
 
+### Fixed
+
+- A turn's end that gives up counts as `gave-up` only what its last block showed Claude. A finding that only the fourth check found, as when a fixed build error lets a linter run at last, was counted as given up though Claude never saw it, and pulled its rule's fix rate down. The user's line now names such findings apart, and the record holds nothing for them until a check blocks on them.
+
+---
+
 ## 0.32.5 — 2026-12-09
 
 ---

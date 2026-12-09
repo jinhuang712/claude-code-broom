@@ -388,7 +388,7 @@ The ledger's numbers say which rule is noise and which tool is slow. This checkp
 
 **Status**: ⬜
 
-**Delivers** (14):
+**Delivers** (15):
 
 - [F9.4: Tiers by fix rate](../features/F9-record.md#f94-tiers-by-fix-rate)
 - A finding accepted in a linked worktree stays known once the work lands on the main checkout, done on 2026-11-20.
@@ -404,6 +404,7 @@ The ledger's numbers say which rule is noise and which tool is slow. This checkp
 - What a real Go repo met on 0.32.2, done on 2026-12-03: a command that rewrites code and then runs the tests counts that code as tested, so the turn's end no longer asks for the same tests again.
 - What a real TypeScript repo met on 0.32.3, done on 2026-12-09: an import declaration is no line of a repeated block, so two modules that import the same helpers stop no change, and Rust's and CSS's imports are read as such too.
 - What a real TypeScript repo met on 0.32.4, done on 2026-12-09: `broom known --prune` drops the known issues that no check raises any more, so a finding a later broom stopped raising leaves the list.
+- What a real Go repo met on 0.32.3, done on 2026-12-10: a turn's end that gives up counts only what Claude was shown as given up, so a linter that runs only once a build error is fixed no longer reads as never fixed.
 
 **Exit criteria** (1):
 

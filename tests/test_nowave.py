@@ -148,6 +148,20 @@ class TurnEndTest(NoWaveCase):
         self.assertEqual(self.stop(r), {"systemMessage": GIVE_UP})
         self.assertEqual(passes(), [("gave-up", "function_lines")])
 
+    def test_a_finding_only_the_last_check_found_is_named_apart_and_never_counted_as_given_up(self) -> None:
+        r = self.repo({"a.py": "x = 1\n"})
+        (r / "a.py").write_text(MEDIUM)
+        self.blocked_thrice(r)
+        other = "def other(y):\n" + "".join(f"    y = y * {i} - 1\n" for i in range(58)) + "    return y\n"
+        (r / "a.py").write_text(MEDIUM + "\n\n" + other)  # as when a fixed build error lets a linter run at last
+        out = self.stop(r)
+        self.assertEqual(out, {"systemMessage": "broom GAVE UP after 3 blocks: 1 finding(s) left unfixed and "
+                                                "unaccepted: a.py:1 function_lines; 1 new finding(s) the last check "
+                                                "found, which Claude never saw: a.py:63 function_lines; broom let 1 "
+                                                "through this turn: 1 function_lines (gave-up)"})
+        self.assertEqual(passes(), [("gave-up", "function_lines")], "only what Claude was shown counts as given up")
+        self.assertIn("blocked 1, fixed 0, let through 1", self.cli(r, "report").stdout)
+
     def test_a_finding_fixed_between_blocks_ends_the_turn_without_a_give_up(self) -> None:
         r = self.repo({"a.py": "x = 1\n"})
         (r / "a.py").write_text(MEDIUM)
