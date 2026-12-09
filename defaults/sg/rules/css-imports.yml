@@ -1,0 +1,9 @@
+# A CSS `@import`, in SCSS and Less too, whose lines imports.py leaves out of a file's growth and of a repeated
+# block's size. SCSS's `@use` and `@forward` are no node of the CSS grammar, which reads them as an error, so they
+# count as code.
+id: css-import-decl
+language: css
+message: an import declaration
+metadata: {smell: import_decl}
+rule:
+  kind: import_statement

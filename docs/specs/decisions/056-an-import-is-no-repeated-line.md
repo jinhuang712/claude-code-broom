@@ -14,7 +14,7 @@ Merging the two modules would have undone a split made for file length. Re-expor
 
 ## The choice
 
-A clone's size counts the code lines of its span that no import declaration spans. The import lines come from the file's syntax tree, as they do for a file's growth (decision 007): Python's from `ast`, Swift's from SourceKit's tokens, and Go's and TS/JS's from ast-grep's rules `*-imports.yml`.
+A clone's size counts the code lines of its span that no import declaration spans. The import lines come from the file's syntax tree, as they do for a file's growth (decision 007): Python's from `ast`, Swift's from SourceKit's tokens, and Go's, TS/JS's, Rust's and CSS's from ast-grep's rules `*-imports.yml`.
 
 The clone finder computes the lines it counts in one place, so every reader of a clone's size gets the same count: `duplicate_lines` and the counter of duplicate test blocks.
 
@@ -31,6 +31,6 @@ The clone finder computes the lines it counts in one place, so every reader of a
 
 A block of imports alone is no clone. A block of imports and code counts its code: two modules that repeat 14 lines of a function under 33 lines of imports get a hint for 14 lines, where before they were blocked for 47.
 
-Rust's `use` and CSS's `@import` are no import that broom reads, so they still count.
+Since 2026-12-09 Rust's `use` and `extern crate` and CSS's `@import` are read as imports too, so they count neither for a repeated block nor for a file's growth. SCSS's `@use` and `@forward` still count: the CSS grammar reads them as an error, and no node holds them.
 
-Without ast-grep the imports of Go and TS/JS can't be read, nor Swift's without SourceKit. They count then, as the comments of those files do.
+Without ast-grep the imports of Go, TS/JS, Rust and CSS can't be read, nor Swift's without SourceKit. They count then, as the comments of those files do.

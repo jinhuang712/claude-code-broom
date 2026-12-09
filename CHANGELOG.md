@@ -6,6 +6,12 @@
 
 ---
 
+### Fixed
+
+- Rust's `use` and `extern crate` and CSS's `@import` are read as imports, as those of Python, TS/JS, Go and Swift are. A long `use` block no longer grows a file past its limit, and two modules that use the same items no longer line up as a clone. SCSS's `@use` and `@forward` still count, since the CSS grammar has no node for them.
+
+---
+
 ## 0.32.4 — 2026-12-09
 
 ---

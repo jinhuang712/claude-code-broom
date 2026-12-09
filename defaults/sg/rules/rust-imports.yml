@@ -1,0 +1,8 @@
+# A Rust import declaration, a `use` (single or grouped) or an `extern crate`, whose lines imports.py leaves out of a
+# file's growth and of a repeated block's size.
+id: rust-import-decl
+language: rust
+message: an import declaration
+metadata: {smell: import_decl}
+rule:
+  any: [kind: use_declaration, kind: extern_crate_declaration]

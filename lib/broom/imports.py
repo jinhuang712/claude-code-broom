@@ -1,8 +1,9 @@
 """A file's imports, read from its syntax tree (decision 038), never from its text: an `import` in a string or a
-comment is none. Python's come from the standard library's `ast`, Swift's from SourceKit's tokens, and Go's and
-TS/JS's from ast-grep's rules `*-imports.yml` under `defaults/sg/rules/`.
+comment is none. Python's come from the standard library's `ast`, Swift's from SourceKit's tokens, and Go's, TS/JS's,
+Rust's and CSS's from ast-grep's rules `*-imports.yml` under `defaults/sg/rules/`.
 
-`import_lines` tells a longer file from longer imports (smells.drop_import_growth); `import_sources` gives the line of
+`import_lines` tells a longer file from longer imports (smells.drop_import_growth) and a repeated block from repeated
+imports (clones.clone_lines); `import_sources` gives the line of
 each module a TS/JS file names in an import, for the import dependency-cruiser named (foldercycles.py).
 """
 
@@ -15,11 +16,11 @@ from typing import Dict, List, Set, Tuple
 from .reading import TOOL_TIMEOUT
 from .swiftkit import import_lines as swift_import_lines
 from .syntax import Rules, matches, text_matches
-from .toolchain import GO_EXTS, JS_EXTS, PY_EXTS, SWIFT_EXTS
+from .toolchain import CSS_EXTS, GO_EXTS, JS_EXTS, PY_EXTS, RS_EXTS, SWIFT_EXTS
 
 DECL_RULES = Rules(only="-import-decl$")
 SOURCE_RULES = Rules(only="-import-source$")
-SG_EXTS = GO_EXTS | JS_EXTS
+SG_EXTS = GO_EXTS | JS_EXTS | RS_EXTS | CSS_EXTS
 
 
 def python_import_lines(text: str) -> Set[int]:
@@ -38,7 +39,7 @@ def python_import_lines(text: str) -> Set[int]:
 
 def import_lines(texts: Dict[str, str], notes: List[str]) -> Dict[str, Set[int]]:
     """Per file of `texts` (a path to its text), the lines its import declarations span: Python's and Swift's read
-    here, Go's and TS/JS's by one run of ast-grep. A file of another language, or one whose tree couldn't be read,
+    here, Go's, TS/JS's, Rust's and CSS's by one run of ast-grep. A file of another language, or one whose tree couldn't be read,
     has none."""
     out: Dict[str, Set[int]] = {rel: set() for rel in texts}
     for rel, text in texts.items():

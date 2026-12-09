@@ -47,18 +47,6 @@
 
 ---
 
-### [P2][IDEA] Rust's `use` and CSS's `@import` read as imports
-
-- description:
-  - broom reads the import declarations of Python, TS/JS, Go and Swift from their syntax trees. They count neither for a file's growth nor for a repeated block.
-  - Rust's `use` and CSS's `@import` are read as code, so a long `use` block grows a file and lines up as a clone.
-  - An ast-grep rule `rust-imports.yml` on `use_declaration` would cover Rust. `tests/test_imports.py` holds Rust's imports as none on purpose, so the change moves that test too.
-- created: 2026-12-09
-- found: the fix that left import declarations out of a repeated block
-- related: [056: An import declaration is no line of a repeated block](../specs/decisions/056-an-import-is-no-repeated-line.md)
-
----
-
 ### [P2][IDEA] INSTALL says what to do when an install fails
 
 - description:
