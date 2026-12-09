@@ -84,6 +84,7 @@ ALLOWED: Dict[Tuple[str, str], Tuple[str, str]] = {
     ("testrot", "RUST_NOT_CODE"): (PATH, "a Rust file's path"),
     ("toolchain", "rust_edition"): (SETTING, "Cargo.toml"),
     ("turns", "turn_dir"): (IDENTITY, "a session id made safe as a file name"),
+    ("unraised", "CLONE"): (TOOL, "the message broom stored for a known clone"),
     ("vulnerabilities", "version_key"): (TOOL, "a version an audit tool reports"),
     ("waivers", "MARKERS"): (TOKEN, "a comment or Rust attribute a tree isolated"),
     ("waivers", "MARKUP_MARKERS"): (TOKEN, "a comment of a YAML, shell or HTML file a tree isolated"),

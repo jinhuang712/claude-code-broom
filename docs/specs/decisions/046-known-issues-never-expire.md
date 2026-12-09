@@ -35,4 +35,4 @@ An entry whose code changed hides nothing and stays in the store, listed by `bro
 
 The store grows with every accept and shrinks only by `--prune` and `--clear`, each run on request.
 
-Since 2026-11-27 `broom known` marks an entry that no line of its file gives any more, in the main checkout or in a linked worktree, and still drops none by itself. Since 0.32.2 it says that `broom known --prune` drops those. A prune that drops an entry of a worktree deleted before its work landed costs one more accept when the work lands.
+Since 2026-11-27 `broom known` marks an entry that no line of its file gives any more, in the main checkout or in a linked worktree, and still drops none by itself. Since 0.32.2 it says that `broom known --prune` drops those. A prune that drops an entry of a worktree deleted before its work landed costs one more accept when the work lands. Since 2026-12-09 `--prune` also runs the checks again on the files of the rest and drops those no check raises any more, as [057: Prune drops a known issue that no check raises any more](057-prune-drops-what-no-check-raises.md) holds.

@@ -4,10 +4,11 @@ from __future__ import annotations
 
 import os
 import subprocess
+import unittest
 import uuid
 from pathlib import Path
 
-from support import BroomCase, py_function
+from support import HAS_PY, BroomCase, py_function
 
 from broom import githook
 
@@ -215,23 +216,67 @@ class GateTest(BroomCase):
         self.assertIn("no longer matches", again)
         self.assertIn("1 known issue(s)", again, "nothing was dropped")
 
-    def test_prune_drops_only_the_issues_whose_code_changed(self) -> None:
+    def test_prune_drops_the_issues_that_hide_nothing_and_keeps_those_raised_again(self) -> None:
         r = self.accepted_repo()
         self.sh(r, "git", "commit", "-qam", "land")
         (r / "b.py").write_text(py_function("big", 120))
         self.sh(r, "git", "add", "b.py")
         self.assertTrue(self.denied(self.commit(r, "git commit -m y")))
         self.assertEqual(self.cli(r, "known", "--accept", "legacy too").returncode, 0)
+        listed = self.cli(r, "known").stdout
+        self.assertIn("120 lines repeat a.py:1", listed, "b.py's function is a copy of a.py's")
         (r / "a.py").write_text("x = 1\n")
         listed = self.cli(r, "known").stdout
         self.assertIn("broom: the 1 whose code changed hide nothing; `broom known --prune` drops them", listed)
-        kept = listed.count("\n  ") - 1
-        self.assertIn(f"pruned 1 known issue(s) whose code changed; {kept} left", self.cli(r, "known", "--prune").stdout)
+        staged = listed.count("\n  ") - 2  # b.py's, but for its clone of a.py's function, now gone
+        pruned = self.cli(r, "known", "--prune").stdout
+        self.assertIn(f"pruned 2 known issue(s): 1 whose code changed, 1 that no check raises any more; {staged} left",
+                      pruned, "b.py is staged: the commit check would raise its own issues again, not the clone")
         after = self.cli(r, "known").stdout
-        self.assertIn(f"{kept} known issue(s), not raised again:", after)
+        self.assertIn(f"{staged} known issue(s), not raised again:", after)
         self.assertNotIn("huge is", after, "the issue whose code changed is gone")
-        self.assertIn("b.py", after, "the issues whose code is there stay")
+        self.assertNotIn("lines repeat", after, "the clone of a.py's old function is gone")
+        self.assertIn("big is 120 code lines long", after, "the issues raised again stay")
         self.assertNotIn("--prune", after, "nothing is left to prune")
+
+    def test_prune_drops_a_smell_no_check_raises_once_its_commit_landed(self) -> None:
+        r = self.accepted_repo()
+        staged = self.cli(r, "known", "--prune").stdout
+        self.assertIn("pruned 0 known issue(s)", staged, "staged, the commit check would raise it again")
+        self.sh(r, "git", "commit", "-qm", "land")
+        landed = self.cli(r, "known", "--prune").stdout
+        self.assertIn("pruned 1 known issue(s): 0 whose code changed, 1 that no check raises any more; 0 left", landed,
+                      "landed, the function is no longer new, and `broom smells` keys it by its size alone")
+        self.assertIn("no known issues here", self.cli(r, "known").stdout)
+
+    def test_prune_keeps_a_clone_raised_on_its_other_side(self) -> None:
+        r = self.accepted_repo()
+        self.sh(r, "git", "commit", "-qam", "land")
+        (r / "b.py").write_text(py_function("big", 120))
+        self.sh(r, "git", "add", "b.py")
+        self.assertTrue(self.denied(self.commit(r, "git commit -m y")))
+        self.assertEqual(self.cli(r, "known", "--accept", "legacy too").returncode, 0)
+        pruned = self.cli(r, "known", "--prune").stdout
+        self.assertIn("pruned 1 known issue(s): 0 whose code changed, 1 that no check raises any more; 3 left", pruned,
+                      "a.py's landed function goes; b.py's clone stays, though measured with a.py it is raised on a.py")
+        self.assertIn("120 lines repeat a.py:1", self.cli(r, "known").stdout)
+
+    @unittest.skipUnless(HAS_PY, "ruff missing")
+    def test_prune_drops_what_a_linter_no_longer_raises_and_keeps_what_a_failed_run_cant_tell(self) -> None:
+        r = self.repo({"a.py": "x = 1\n"})
+        (r / "a.py").write_text("import os\nimport sys\n\nx = 1\n")
+        self.sh(r, "git", "add", "a.py")
+        self.assertTrue(self.denied(self.commit(r, "git commit -m x")))
+        self.assertEqual(self.cli(r, "known", "--accept", "kept for a plugin that imports them").returncode, 0)
+        self.assertIn("pruned 0 known issue(s)", self.cli(r, "known", "--prune").stdout, "ruff still raises both")
+        (r / "pyproject.toml").write_text("[tool.ruff.lint]\nignore = 5\n")
+        failed = self.cli(r, "known", "--prune").stdout
+        self.assertIn("pruned 0 known issue(s): 0 whose code changed, 0 that no check raises any more; 2 left", failed)
+        self.assertIn("a check that left a note can't tell, so the known issues it covers stay", failed)
+        (r / "pyproject.toml").write_text('[tool.ruff.lint]\nignore = ["F401"]\n')
+        dropped = self.cli(r, "known", "--prune").stdout
+        self.assertIn("pruned 2 known issue(s): 0 whose code changed, 2 that no check raises any more; 0 left", dropped)
+        self.assertIn("no known issues here", self.cli(r, "known").stdout)
 
     def test_known_looks_for_the_line_in_a_linked_worktree_too(self) -> None:
         r = self.accepted_repo()

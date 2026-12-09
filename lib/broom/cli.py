@@ -266,10 +266,25 @@ def cmd_known(args: argparse.Namespace) -> int:
     entries = recover(entries)  # an entry of a deleted worktree names the main checkout's file once proven
     spent = changed_code(entries)
     if args.prune:
-        baseline_remove(sorted(spent), roots)
-        say(f"broom: pruned {len(spent)} known issue(s) whose code changed; {len(entries) - len(spent)} left")
-        return 0
+        return known_prune(entries, spent, roots)
     known_list(entries, spent)
+    return 0
+
+
+def known_prune(entries: Dict[str, dict], spent: Set[str], roots: List[Path]) -> int:
+    """Run `broom known --prune`: drop the known issues whose code changed (`spent`), and those of the rest that the
+    checks, run again on their files, judged and didn't raise (decision 057)."""
+    from .unraised import unraised
+
+    quiet, notes = unraised({k: e for k, e in entries.items() if k not in spent})
+    baseline_remove(sorted(spent | quiet), roots)
+    left = len(entries) - len(spent) - len(quiet)
+    say(f"broom: pruned {len(spent) + len(quiet)} known issue(s): {len(spent)} whose code changed, {len(quiet)} that "
+        f"no check raises any more; {left} left")
+    if notes:
+        say("broom: a check that left a note can't tell, so the known issues it covers stay:")
+        for n in sorted(set(notes)):
+            say(f"note: {n}")
     return 0
 
 
@@ -378,7 +393,8 @@ def add_issue_parsers(sub: argparse._SubParsersAction) -> None:
                      help="put a question to the user about those issues: they stay blocked and unaccepted, and "
                           "the turn's end tells the user instead of blocking; then stop")
     way.add_argument("--prune", action="store_true",
-                     help="drop the known issues whose code changed: no line gives them any more, so they hide nothing")
+                     help="drop the known issues that hide nothing: those whose code changed, and those the checks, "
+                          "run again on their files, no longer raise")
     k.add_argument("--agreed", action="store_true", help="with --accept: the user agreed to leave them")
     k.add_argument("--smell", metavar="KIND", choices=sorted([*SMELL_LIMITS, *SMELL_PRESENCE, DEAD_CODE]),
                    help="with --accept and --agreed: accept the smells of this kind that stand at the paths, each "

@@ -106,7 +106,7 @@ It never replaces another tool's hook and prints the line to add to it instead. 
 
 ## F2.5: Known issues
 
-A finding Claude accepted with a reason is known and not raised again until its code changes. It never expires. Known issues live in the repo's `.broom/`, by paths from its root, so one accepted in a linked worktree stays known in the main checkout, where the work lands, and a moved repo keeps them. One accepted before 0.28.1 in a worktree since deleted moves to the main checkout's file the next time `broom known` lists it, once a line of that file proves it is the same finding. `broom known` lists them and marks those whose code changed, which hide nothing. `broom known --prune` drops those, and `--clear` drops every one under a path.
+A finding Claude accepted with a reason is known and not raised again until its code changes. It never expires. Known issues live in the repo's `.broom/`, by paths from its root, so one accepted in a linked worktree stays known in the main checkout, where the work lands, and a moved repo keeps them. One accepted before 0.28.1 in a worktree since deleted moves to the main checkout's file the next time `broom known` lists it, once a line of that file proves it is the same finding. `broom known` lists them and marks those whose code changed, which hide nothing. `broom known --prune` drops those, and those that the checks, run again on their files, no longer raise, such as a finding a later broom stopped raising. A check that couldn't run judges nothing. `--clear` drops every one under a path.
 
 - **Design**: [6. A finding ends fixed or with a reason the user sees](../DESIGNS.md#6-a-finding-ends-fixed-or-with-a-reason-the-user-sees)
 - **Commands**: [broom known](../CLI.md#broom-known)
@@ -114,6 +114,7 @@ A finding Claude accepted with a reason is known and not raised again until its 
 - **Why**:
   - [003: Every finding passes fixed or accepted with a reason](../specs/decisions/003-reason-for-every-pass.md)
   - [046: A known issue never expires](../specs/decisions/046-known-issues-never-expire.md)
+  - [057: Prune drops a known issue that no check raises any more](../specs/decisions/057-prune-drops-what-no-check-raises.md)
 
 ---
 

@@ -8,6 +8,7 @@
 
 ### Fixed
 
+- `broom known --prune` drops the known issues that no check raises any more, besides those whose code changed. It runs the checks again on their files: the linters and type checkers, and the smells both since HEAD and whole. A finding a later broom stopped raising, or one a change in another file ended, no longer stays in the list for good. A check that left a note, such as a missing tool, judges nothing, and its notes are printed (decision 057).
 - Rust's `use` and `extern crate` and CSS's `@import` are read as imports, as those of Python, TS/JS, Go and Swift are. A long `use` block no longer grows a file past its limit, and two modules that use the same items no longer line up as a clone. SCSS's `@use` and `@forward` still count, since the CSS grammar has no node for them.
 
 ---
