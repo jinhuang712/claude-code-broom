@@ -1,4 +1,5 @@
-"""A repeated block is counted in code lines (decision 039), as every length is."""
+"""A repeated block is counted in code lines (decision 039), as every length is, and an import declaration is none of
+them (decision 056)."""
 
 from __future__ import annotations
 
@@ -26,6 +27,22 @@ class CloneLinesTest(BroomCase):
         found, _ = find_smells(r, [r / "d.py"], "HEAD")
         self.assertEqual([(s.level, s.value) for s in found if s.metric == "duplicate_lines"], [("hint", 14)],
                          "14 code lines in 64 lines")
+
+    @unittest.skipUnless(shutil.which("jscpd") and shutil.which("ast-grep"), "jscpd or ast-grep missing")
+    def test_modules_that_import_the_same_helpers_repeat_no_line(self) -> None:
+        names = "".join(f"  helper{i},\n" for i in range(30))
+        head = f'import {{ a, b }} from "./c.ts";\nimport {{\n{names}}} from "./turns.ts";\n'  # 33 lines
+        r = self.repo({"one.ts": f"{head}export function one(): number {{\n  return 1;\n}}\n"})
+        (r / "two.ts").write_text(f"{head}const two = 2;\nexport default two;\n")
+        clones = find_clones(r, None, 10, [], [])
+        self.assertEqual([(c.lines, c.other_lines) for c in clones], [(0, 0)], "jscpd sees 33 lines; none counts")
+        body = "".join(f"  y += {i};\n" for i in range(10))
+        same = f"{head}export function f(x: number): number {{\n  let y = x;\n{body}  return y;\n}}\n"
+        (r / "three.ts").write_text(same)
+        (r / "four.ts").write_text(same)
+        found, _ = find_smells(r, [r / "four.ts"], "HEAD")
+        self.assertEqual([(s.level, s.value) for s in found if s.metric == "duplicate_lines"], [("hint", 14)],
+                         "the 14 lines of the function, not the 47 with its imports")
 
     @unittest.skipUnless(shutil.which("jscpd"), "jscpd missing")
     def test_a_worktree_inside_the_repo_is_no_copy_of_it(self) -> None:

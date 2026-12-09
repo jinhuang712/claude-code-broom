@@ -388,7 +388,7 @@ The ledger's numbers say which rule is noise and which tool is slow. This checkp
 
 **Status**: ⬜
 
-**Delivers** (12):
+**Delivers** (13):
 
 - [F9.4: Tiers by fix rate](../features/F9-record.md#f94-tiers-by-fix-rate)
 - A finding accepted in a linked worktree stays known once the work lands on the main checkout, done on 2026-11-20.
@@ -402,6 +402,7 @@ The ledger's numbers say which rule is noise and which tool is slow. This checkp
 - What a real Go repo met on 0.30.1, done on 2026-11-27: the Go `_ =` rule taken back out, nits counted apart and weighing nothing in a hotspot, a fix made in another session or a worktree closed at the next check of its file, and a known issue of a deleted worktree found again.
 - What a real Go repo met on 0.32.1, done on 2026-11-27: each broken Markdown link named with the path it points at, and `broom known --prune` for the known issues whose code changed.
 - What a real Go repo met on 0.32.2, done on 2026-12-03: a command that rewrites code and then runs the tests counts that code as tested, so the turn's end no longer asks for the same tests again.
+- What a real TypeScript repo met on 0.32.3, done on 2026-12-09: an import declaration is no line of a repeated block, so two modules that import the same helpers stop no change.
 
 **Exit criteria** (1):
 

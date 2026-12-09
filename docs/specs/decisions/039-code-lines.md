@@ -45,4 +45,4 @@ Without ast-grep, or without SourceKit for Swift, comments can't be told from co
 
 `duplicate_lines` is no length. jscpd counts the lines of a repeated block its own way, comments among them.
 
-Since 2026-11-27 a repeated block counts code lines too: a clone's size is the code lines of the side measured.
+Since 2026-11-27 a repeated block counts code lines too: a clone's size is the code lines of the side measured. Since 2026-12-09 its import declarations are left out as well, by [056: An import declaration is no line of a repeated block](056-an-import-is-no-repeated-line.md).

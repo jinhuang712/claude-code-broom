@@ -71,7 +71,7 @@ A sized smell counts when the change pushed it past a limit, or grew it while pa
 - A test file's `file_lines` limits are twice these: 800 and 2000.
 - A function's or a type's length runs from its first line through its last. Go's function starts at its `func` line and ends at its closing brace. Without ast-grep it goes unmeasured, with a note.
 - Swift's function and type lengths and Rust's function length are the code lines of the body alone, as SwiftLint and clippy count them.
-- `duplicate_lines` counts the code lines of the repeated block on the side measured, so a block of comments and blank lines is no clone.
+- `duplicate_lines` counts the code lines of the repeated block on the side measured, besides its import declarations, so a block of comments, blank lines or imports is no clone.
 - Go has no ternary operator, so it has no `nested_ternary`.
 - Go's `type_lines` is a type's declaration plus its methods in the same file.
 - Rust gets 4 of them from clippy: `function_lines` from `too_many_lines` · `params` from `too_many_arguments` · `complexity` from `cognitive_complexity` · `nesting` from `excessive_nesting`.
@@ -202,6 +202,7 @@ It needs jscpd 5, which `broom doctor` checks for.
 - **Why**:
   - [010: Duplicate code is found across the whole repo](../specs/decisions/010-whole-repo-clones.md)
   - [011: Code marked legacy may be repeated](../specs/decisions/011-legacy.md)
+  - [056: An import declaration is no line of a repeated block](../specs/decisions/056-an-import-is-no-repeated-line.md)
 
 ---
 

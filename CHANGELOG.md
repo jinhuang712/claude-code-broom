@@ -6,6 +6,12 @@
 
 ---
 
+### Fixed
+
+- An import declaration is no line of a repeated block. Two modules that import the same helpers lined up as a clone once a formatter joined an import onto one line, and the commit was blocked with no logic repeated. A clone's size now counts the code lines that no import declaration spans, in Python, TS/JS, Go and Swift (decision 056). The count of duplicate test blocks follows.
+
+---
+
 ## 0.32.3 — 2026-12-03
 
 ---

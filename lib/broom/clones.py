@@ -14,6 +14,7 @@ from typing import Dict, Iterable, List, Optional
 
 from .codelines import Lines, code_lines
 from .gitutil import git, run, worktrees
+from .imports import import_lines
 
 SIDES = ("firstFile", "secondFile")  # the two copies in one of jscpd's clones
 FORMATS = "javascript,typescript,jsx,tsx,python,go,swift,rust,css,scss,less"
@@ -23,15 +24,15 @@ TIMEOUT = 120
 @dataclass
 class Clone:
     """A duplicated block: where it is (`rel`, `line`), its copy (`other`, `other_line`), its size on each side, and if
-    it is new. A size is in code lines (decision 039): jscpd counts the comment and blank lines of a block too, and
-    its two sides may hold different ones."""
+    it is new. A size counts the lines `clone_lines` gives: jscpd counts the comment, blank and import lines of a
+    block too, and its two sides may hold different ones."""
     rel: str
     line: int
     other: str
     other_line: int
-    lines: int  # the code lines of its side's span
+    lines: int  # the lines of its side's span that a size counts
     new: bool  # absent at the base revision
-    other_lines: int = 0  # the code lines of the copy's span
+    other_lines: int = 0  # the lines of the copy's span that a size counts
 
 
 @dataclass
@@ -43,14 +44,16 @@ class Unused:
 
 
 def run_jscpd(repo: Path, args: List[str], report: str, skip_dirs: List[str], notes: List[str]) -> Optional[dict]:
-    """jscpd's JSON report for `args` over the repo, or None with a note when it is missing or fails."""
+    """jscpd's JSON report for `args` over the repo, or None with a note when it is missing or fails. An empty `-i`
+    makes jscpd skip every file, so it is passed only with something to skip."""
     exe = shutil.which("jscpd")
     if not exe:
         notes.append("missing:jscpd (npm i -g jscpd), so duplicate and dead code aren't measured")
         return None
     skipped = [f"**/{d}/**" for d in skip_dirs] + [f"{w}/**" for w in nested_worktrees(repo)]
+    ignore = ["-i", ",".join(skipped)] if skipped else []
     with tempfile.TemporaryDirectory(prefix="broom-jscpd-") as out:
-        cmd = [exe, *args, "-r", "json", "-o", out, "--no-tips", "-s", "-i", ",".join(skipped), "."]
+        cmd = [exe, *args, "-r", "json", "-o", out, "--no-tips", "-s", *ignore, "."]
         rc, _, err = run(cmd, repo, timeout=TIMEOUT)
         if rc is None:
             notes.append("timeout:jscpd")
@@ -92,10 +95,17 @@ def find_clones(repo: Path, base: Optional[str], min_lines: int, skip_dirs: List
     known = base is not None and git(["rev-parse", "--verify", "-q", f"{base}^{{commit}}"], repo) is not None
     args = ["-f", FORMATS, "--min-lines", str(min_lines), *(["--baseline-from-ref", base] if known else [])]
     found = (run_jscpd(repo, args, "jscpd-report.json", skip_dirs, notes) or {}).get("duplicates", [])
-    code = code_lines(read_texts(repo, {d[side]["name"] for d in found for side in SIDES}), notes, repo)
+    counted = clone_lines(read_texts(repo, {d[side]["name"] for d in found for side in SIDES}), notes, repo)
     return [Clone(d["firstFile"]["name"], int(d["firstFile"]["start"]), d["secondFile"]["name"],
-                  int(d["secondFile"]["start"]), code_in(code, d["firstFile"]), bool(d.get("isNew")),
-                  code_in(code, d["secondFile"])) for d in found]
+                  int(d["secondFile"]["start"]), code_in(counted, d["firstFile"]), bool(d.get("isNew")),
+                  code_in(counted, d["secondFile"])) for d in found]
+
+
+def clone_lines(texts: Dict[str, str], notes: List[str], root: Path) -> Lines:
+    """Per file of `texts` under `root`, the lines a clone's size counts: its code lines (decision 039) that no import
+    declaration spans (decision 056). Two modules that import the same helpers repeat no logic."""
+    imports = import_lines(texts, notes)
+    return {rel: lines - imports.get(rel, set()) for rel, lines in code_lines(texts, notes, root).items()}
 
 
 def read_texts(repo: Path, rels: Iterable[str]) -> Dict[str, str]:
@@ -109,11 +119,11 @@ def read_texts(repo: Path, rels: Iterable[str]) -> Dict[str, str]:
     return out
 
 
-def code_in(code: Lines, side: dict) -> int:
-    """The code lines in the span jscpd gives for one side of a clone (its file, first and last line); every line of
-    the span for a file whose code lines weren't read."""
+def code_in(counted: Lines, side: dict) -> int:
+    """The counted lines in the span jscpd gives for one side of a clone (its file, first and last line); every line
+    of the span for a file whose lines weren't read."""
     first, last = int(side["start"]), int(side["end"])
-    lines = code.get(side["name"])
+    lines = counted.get(side["name"])
     return last - first + 1 if lines is None else sum(first <= n <= last for n in lines)
 
 
