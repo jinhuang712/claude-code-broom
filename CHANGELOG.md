@@ -6,6 +6,10 @@
 
 ---
 
+## 0.32.7 — 2026-12-10
+
+---
+
 ### Added
 
 - A rule seldom fixed in a repo is told, and broom never turns it off. Of its last 20 blocks there, at least 5, a quarter at most had a fix: a block counts once, however many findings one answer ended. When such a rule blocks, the block names its numbers to Claude and says that turning it off is the user's to say, and `broom report` lists them per repo. This replaces the tiers F9.4 planned (decision 059).
