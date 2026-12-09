@@ -6,6 +6,10 @@
 
 ---
 
+## 0.32.6 — 2026-12-10
+
+---
+
 ### Fixed
 
 - `broom report` counts only the findings broom blocked, so the fix rate says what Claude did with what it was shown. A fix or a pass with no block before it in the period, such as one an older broom blocked without a block line, or a give-up of a finding Claude never saw, is counted apart on one line, outside the rate. The fix rate of the author's ledger since 0.29.0 reads 57% where it read 65% (decision 058).
