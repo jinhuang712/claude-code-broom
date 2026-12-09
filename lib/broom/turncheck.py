@@ -21,6 +21,7 @@ from .gate import (
     STOPS, baseline_keys, issue_key, kept_blocks, last_block, load_commits, new_notes, note_text, rel, render,
     save_commits, setup_hint,
 )
+from .seldom import seldom_lines
 from .smells import Smell
 from .state import append_line, emit, load_json, read_lines, save_json
 from .testrun import accepted_here, findings as test_findings
@@ -201,5 +202,5 @@ def check_turn(turn: Turn, files: List[Path]) -> None:
     groups = issues_by_repo(blocking)
     reason = render(turn_head(len(blocking)), blocking, new_notes(d / "notes.json", notes, files[0]), set(files),
                     turn_way_out(list(groups), turn.cwd, blocks))
-    reason = "\n".join([reason] + collapsed_line(collapsed))
+    reason = "\n".join([reason] + collapsed_line(collapsed) + seldom_lines(blocking))
     block_turn(d, blocking, {"blocks": blocks}, reason, waiting)

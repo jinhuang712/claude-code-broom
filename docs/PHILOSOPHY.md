@@ -103,6 +103,14 @@ broom installs nothing and changes no setting without a yes. Hooks can't ask any
 
 ---
 
+## Who loosens a rule?
+
+**The user, never broom.**
+
+broom's numbers can say that a rule is seldom fixed in a repo, and broom tells it: to Claude when the rule blocks there, and to the user in the report. It never acts on them. Claude decides what to do with a finding, and the user decides whether a rule stays. A measure that changed the bar on its own would loosen it where nobody looks, and a wrong guess would never come up.
+
+---
+
 ## What happens to what was skipped?
 
 **Say what happened.**

@@ -5,7 +5,7 @@ F9: Record
 ├── F9.1: Ledger — every block, fix, pass and skip leaves a line
 ├── F9.2: Turn summary — the user sees what was let through
 ├── F9.3: Report — what broom stopped, what was fixed and what passed
-├── F9.4: Tiers by fix rate — a rule nobody fixes stops interrupting
+├── F9.4: Rules seldom fixed — told to Claude and the user, never turned off by broom
 └── F9.5: /broom:status — how broom stands in a repo, set up on one yes
 ```
 
@@ -67,13 +67,18 @@ A finding counts once, however often it was blocked, and only once broom blocked
 
 ---
 
-## F9.4: Tiers by fix rate
+## F9.4: Rules seldom fixed
 
-A rule that is let through far more often than it is fixed is told to Claude without stopping the turn. The user is told when a rule changes tier. A rule that is nearly always fixed stays as it is.
+A rule whose blocks in a repo were seldom fixed is told, and broom changes nothing about it. Of the rule's last 20 blocks in the repo, at least 5 are there and a quarter at most had a finding fixed later. A block counts once however many findings it held, since one answer can end them all.
 
-It applies to hints only. A type error and a severe smell never change tier.
+When such a rule blocks there, the block names its numbers to Claude and says that turning the rule off is the user's to say. Claude fixes or accepts the finding as before, and asks the user about the rule. `broom report` lists the rules seldom fixed in each repo.
 
+A type or build error never reads as seldom fixed, and a smell past its hard limit names no numbers.
+
+- **Stance**: [Who loosens a rule?](../PHILOSOPHY.md#who-loosens-a-rule)
 - **Design**: [6. A finding ends fixed or with a reason the user sees](../DESIGNS.md#6-a-finding-ends-fixed-or-with-a-reason-the-user-sees)
+- **Commands**: [broom report](../CLI.md#broom-report)
+- **Why**: [059: A rule seldom fixed is told, never tiered](../specs/decisions/059-a-rule-seldom-fixed-is-told-never-tiered.md)
 
 ---
 

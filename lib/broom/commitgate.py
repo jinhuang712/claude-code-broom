@@ -32,6 +32,7 @@ from .gitcmd import CommitPlan, GitOp, parse, parse_commit, plan_commit, staged
 from .githook import installed
 from .gitutil import ChangedLines, git, git_root
 from .passed import record, staged_blobs, unpassed, worktree_blobs
+from .seldom import seldom_lines
 from .smells import Smell, gate_smells, nits_text
 from .state import DATA_ROOT, emit, keep_newest, session_dir, warn
 from .toolchain import lang_of
@@ -208,7 +209,7 @@ def gate_files(repo: Path, files: List[Path], sd: Path, cwd: Path, state: dict) 
     ledger.blocked(found)
     denial = render(block_head(len(blocking)), blocking, new_notes(sd / "notes.json", notes, repo), set(files),
                     way_out([repo], cwd, "commit again"))
-    return "\n".join([denial] + collapsed_line(collapsed)), context
+    return "\n".join([denial] + collapsed_line(collapsed) + seldom_lines(blocking)), context
 
 
 def hook_pre_commit() -> int:

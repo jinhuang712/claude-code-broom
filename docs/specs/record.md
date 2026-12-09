@@ -86,7 +86,9 @@ The notes are cleared at the next prompt. With `check_on` at `commit` no stop ho
 
 ## The report
 
-`broom report` counts distinct findings by repo and key, each by how it ended last: fixed, let through or still open. A finding counts from its first block line in the window on. A fix or a pass with no block before it is counted apart, outside the rate, since the window can't show what Claude was shown. A finding blocked three times and then fixed counts once as blocked and once as fixed.
+`broom report` counts distinct findings by repo and key, each by how it ended last: fixed, let through or still open. A finding counts from its first block line in the window on. A fix or a pass with no block before it is counted apart, outside the rate, since the window can't show what Claude was shown.
+
+A rule is seldom fixed in a repo when, of its last 20 blocks there, at least 5 are there and a quarter at most had a finding fixed later. A block is the lines one check wrote: the same hook, in the same second. A type or build error is left out. The report lists such rules per repo, and a block of a hint of one names its numbers to Claude with the rule that turning it off is the user's to say. A finding blocked three times and then fixed counts once as blocked and once as fixed.
 
 The fix rate is the fixed over the fixed, the let through and the still open that the user was asked about. A question that nothing ended counts against its rule, since the code still holds the finding, and it stays among the open ones, as `38 (asked 36)`. A finding still open that nobody asked about counts against no rule. A block of self-waivers gives their count by kind and the notes of the config ones. The lines of nits are written and not yet shown.
 
@@ -96,6 +98,7 @@ Without paths and with `--all`, a repo in a temporary folder is left out: the sy
 
 - [043: A question that nothing ended counts against its rule](decisions/043-asked-findings-count-against-the-rate.md)
 - [058: The fix rate counts only what broom blocked](decisions/058-the-fix-rate-counts-what-broom-blocked.md)
+- [059: A rule seldom fixed is told, never tiered](decisions/059-a-rule-seldom-fixed-is-told-never-tiered.md)
 
 ---
 

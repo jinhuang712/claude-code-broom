@@ -23,6 +23,7 @@ from typing import Callable, Dict, Iterable, List, Optional, Set, Tuple
 from . import ledger, repodata
 from .gate import display
 from .gitutil import git_root, main_worktree
+from .seldom import LEAST, WINDOW, seldom_by_repo
 
 OUTCOMES = {"block": "open", "fix": "fixed", "pass": "let through"}
 NUMBERS = {2, 3, 5, 6}  # the columns of the rule table that hold numbers
@@ -204,6 +205,7 @@ def report(roots: List[Path], since: Optional[str] = None) -> dict:
     found = ended(rows)
     return {"since": since, "repos": sorted(repos) if repos is not None else "all", "left_out": len(left),
             "tracked_out": tracked, **tally(found.values()), "unblocked": unblocked(rows, found),
+            "seldom": seldom_by_repo(rows),
             "rules": by_rule(found), "skips": skips(rows), "seconds": seconds(rows), "checks": whole_checks(rows),
             "waivers": waivers(rows), "errors": sum(1 for r in rows if r.get("event") == "error")}
 
@@ -260,6 +262,12 @@ def second_rows(checks: Dict[str, dict]) -> List[str]:
             for c, v in checks.items()]
 
 
+def seldom_rows(seldom: List[dict]) -> List[str]:
+    """One line per rule seldom fixed in a repo (from `seldom_by_repo`): the repo, the rule and its blocks."""
+    return [f"  {display(Path(s['repo']))}: {s['rule']} ({s['tool']}) had a fix in {s['fixed_blocks']} of "
+            f"{s['blocks']} blocks" for s in seldom]
+
+
 def waiver_rows(w: dict) -> List[str]:
     """The self-waivers (from `waivers`): the count per kind on one line, then each `config` note; none for none."""
     if not w["count"]:
@@ -286,6 +294,8 @@ def render(data: dict) -> str:
     sections = [("By rule (each finding counts once; fix rate is fixed over fixed, let through and still open after a "
                  "question):",
                  [f"  {row}" for row in rule_rows(data["rules"])] if data["rules"] else []),
+                (f"Seldom fixed (of a rule's last {WINDOW} blocks in a repo, at least {LEAST}, a quarter at most had a "
+                 "fix; whether it is noise and goes off is the user's to say):", seldom_rows(data.get("seldom") or [])),
                 ("Skipped checks, by tool:", skip_rows(data["skips"])),
                 ("Seconds per whole check that ran a tool:", second_rows(data["checks"])),
                 ("Seconds per tool:", second_rows(data["seconds"])),

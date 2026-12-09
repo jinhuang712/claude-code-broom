@@ -77,11 +77,11 @@ Features
 │   ├── ✅ F8.4: Python
 │   ├── 🚧 F8.5: CSS, SCSS and Less — file length and duplicates only
 │   └── 🚧 F8.6: Swift — 25 of the 27 smells, and no compile check for Xcode projects
-├── 🚧 F9: Record — tiers by fix rate are not built
+├── 🚧 F9: Record — the turn summary and the report each have a gap
 │   ├── ✅ F9.1: Ledger — every block, fix, pass and skip leaves a line
 │   ├── 🚧 F9.2: Turn summary — not shown with `check_on` at `commit`
 │   ├── 🚧 F9.3: Report — nits told without a block are not shown
-│   ├── ⬜ F9.4: Tiers by fix rate — a rule nobody fixes stops interrupting
+│   ├── ✅ F9.4: Rules seldom fixed — told to Claude and the user, never turned off by broom
 │   └── ✅ F9.5: /broom:status — a skill, run end to end in a fresh session on 2026-11-19
 ├── 🚧 F10: Diagnosis — a repo's numbers before and after a refactor
 │   ├── ✅ F10.1: Whole-repo diagnosis — an old repo's smells in full, as a report and as data

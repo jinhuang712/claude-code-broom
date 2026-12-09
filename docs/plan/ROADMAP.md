@@ -390,7 +390,7 @@ The ledger's numbers say which rule is noise and which tool is slow. This checkp
 
 **Delivers** (16):
 
-- [F9.4: Tiers by fix rate](../features/F9-record.md#f94-tiers-by-fix-rate)
+- [F9.4: Rules seldom fixed](../features/F9-record.md#f94-rules-seldom-fixed), done on 2026-12-10: told to Claude and the user and never turned off by broom, as the user set that day
 - A finding accepted in a linked worktree stays known once the work lands on the main checkout, done on 2026-11-20.
 - A length counts code lines, so a comment line and a blank line stop no change, done on 2026-11-24.
 - A test file may be twice as long as a code file, so a list of cases stops no change, done on 2026-11-24.
