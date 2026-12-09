@@ -3,8 +3,8 @@ comment is none. Python's come from the standard library's `ast`, Swift's from S
 Rust's and CSS's from ast-grep's rules `*-imports.yml` under `defaults/sg/rules/`.
 
 `import_lines` tells a longer file from longer imports (smells.drop_import_growth) and a repeated block from repeated
-imports (clones.clone_lines); `import_sources` gives the line of
-each module a TS/JS file names in an import, for the import dependency-cruiser named (foldercycles.py).
+imports (clones.clone_lines); `import_sources` gives the line of each module a TS/JS file names in an import, for the
+import dependency-cruiser named (foldercycles.py).
 """
 
 from __future__ import annotations
@@ -39,8 +39,8 @@ def python_import_lines(text: str) -> Set[int]:
 
 def import_lines(texts: Dict[str, str], notes: List[str]) -> Dict[str, Set[int]]:
     """Per file of `texts` (a path to its text), the lines its import declarations span: Python's and Swift's read
-    here, Go's, TS/JS's, Rust's and CSS's by one run of ast-grep. A file of another language, or one whose tree couldn't be read,
-    has none."""
+    here, Go's, TS/JS's, Rust's and CSS's by one run of ast-grep. A file of another language, or one whose tree
+    couldn't be read, has none."""
     out: Dict[str, Set[int]] = {rel: set() for rel in texts}
     for rel, text in texts.items():
         ext = Path(rel).suffix
