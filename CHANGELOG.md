@@ -6,6 +6,10 @@
 
 ---
 
+## 0.32.5 — 2026-12-09
+
+---
+
 ### Fixed
 
 - `broom known --prune` drops the known issues that no check raises any more, besides those whose code changed. It runs the checks again on their files: the linters and type checkers, and the smells both since HEAD and whole. A finding a later broom stopped raising, or one a change in another file ended, no longer stays in the list for good. A check that left a note, such as a missing tool, judges nothing, and its notes are printed (decision 057).
