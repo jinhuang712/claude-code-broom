@@ -105,7 +105,7 @@ class SweepTest(BroomCase):
         old = "a = {  'x':1 }\n"
         r = self.repo({"ruff.toml": "", "m.py": old})
         (r / "m.py").write_text(old + "b = {  'y':2 }\n")
-        cfg = self.config_dir({"pluginConfigs": {"broom@claude-code-broom": {"options": {"format_scope": "file"}}}})
+        cfg = self.config_dir({"pluginConfigs": {"broom@broom": {"options": {"format_scope": "file"}}}})
         self.cli(r, "fmt", env={**self.env, "CLAUDE_CONFIG_DIR": str(cfg)})
         self.assertEqual((r / "m.py").read_text(), 'a = {"x": 1}\nb = {"y": 2}\n')
         (r / "m.py").write_text(old + "b = {  'y':2 }\n")

@@ -104,7 +104,7 @@ class SizesTest(BroomCase):
         self.assertEqual(LIMITS["function_lines"], (50, 100), "the limits given are left as they were")
         self.assertNotEqual(RowCache(self.tmp, low).key("a.py", "x"), RowCache(self.tmp, LIMITS).key("a.py", "x"))
 
-    @unittest.skipUnless(HAS_TS and shutil.which("node"), "oxlint, tsc or node missing")
+    @unittest.skipUnless(HAS_TS and shutil.which("ast-grep"), "oxlint, tsc or ast-grep missing")
     def test_typescript_functions_and_classes_are_listed(self) -> None:
         big = "export class Big {\n" + "".join(f"  m{n}() {{ return this; }}\n" for n in range(260)) + "}\n"
         r = self.repo({"a.ts": ts_function("big", 60), "b.ts": ts_function("mid", 30) + ts_function("tiny", 12),

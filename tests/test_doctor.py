@@ -23,13 +23,16 @@ class DoctorTest(BroomCase):
     def tools(self, r: Path, env: dict) -> dict:
         return {i["tool"]: i for i in self.doctor(r, env)["items"]}
 
-    def test_doctor_asks_for_node_where_broom_s_ts_rules_run_on_it(self) -> None:
+    def test_doctor_asks_for_ast_grep_for_ts_smells_and_drops_node(self) -> None:
         r = self.repo({"package.json": "{}", "a.ts": "export const a = 1;\n"})
-        missing = self.tools(r, self.fake_path(fakes={"brew": "exit 0"}))["node"]
-        self.assertEqual((missing["status"], missing["fix"]), ("missing", "brew install node"))
-        self.assertEqual(self.tools(r, self.fake_path(fakes={"node": "echo v99.0.0"}))["node"]["status"], "ok")
+        env = self.fake_path(fakes={"brew": "exit 0"})
+        tools = self.tools(r, env)
+        self.assertNotIn("node", tools, "TS/JS smells no longer require Node")
+        missing = tools["ast-grep"]
+        self.assertEqual((missing["status"], missing["fix"]), ("missing", "brew install ast-grep"))
+        self.assertEqual(self.tools(r, self.fake_path(fakes={"ast-grep": "echo ast-grep 0.30.0"}))["ast-grep"]["status"], "ok")
         (r / ".broom.json").write_text('{"smells": "off"}')
-        self.assertNotIn("node", self.tools(r, self.fake_path()), "nothing here needs Node once smells are off")
+        self.assertNotIn("ast-grep", self.tools(r, self.fake_path()), "nothing here needs ast-grep once smells are off")
 
     def test_python_with_no_project_file_is_found_by_its_tracked_files(self) -> None:
         r = self.repo({"tools/sync.py": "print(1)\n", "lib/pkg/pyproject.toml": "", "lib/pkg/a.py": "A = 1\n",
@@ -165,7 +168,7 @@ class DoctorTest(BroomCase):
     def test_doctor_reports_settings_and_global_installs(self) -> None:
         r = self.ts_repo()
         env = self.fake_path(fakes={"npm": "exit 0"})
-        env["CLAUDE_CONFIG_DIR"] = str(self.config_dir({"pluginConfigs": {"broom@claude-code-broom": {
+        env["CLAUDE_CONFIG_DIR"] = str(self.config_dir({"pluginConfigs": {"broom@broom": {
             "options": {"check_on": "stop"}}}}))
         (r / ".broom.json").write_text('{"format_scope": "file"}\n')
         out = self.doctor(r, env)
@@ -209,7 +212,7 @@ class DoctorTest(BroomCase):
         old = "a = {  'x':1 }\n"
         r = self.repo({"ruff.toml": "", "m.py": old, ".broom.json": '{"format_scope": "file"}'})
         (r / "m.py").write_text(old + "b = {  'y':2 }\n")
-        cfg = self.config_dir({"pluginConfigs": {"broom@claude-code-broom": {"options": {"format_scope": "changed"}}}})
+        cfg = self.config_dir({"pluginConfigs": {"broom@broom": {"options": {"format_scope": "changed"}}}})
         self.cli(r, "fmt", env={**self.env, "CLAUDE_CONFIG_DIR": str(cfg)})
         self.assertEqual((r / "m.py").read_text(), 'a = {"x": 1}\nb = {"y": 2}\n')
 

@@ -1,0 +1,727 @@
+id: ts-smell-class
+language: TypeScript
+rule:
+  all:
+    - any:
+        - kind: class_declaration
+        - kind: abstract_class_declaration
+        - kind: class
+    - any:
+        - has: { field: name, pattern: $NAME }
+        - all:
+            - not: { has: { field: name, regex: . } }
+            - inside: { kind: variable_declarator, has: { field: name, pattern: $VAR } }
+        - all:
+            - not: { has: { field: name, regex: . } }
+            - not: { inside: { kind: variable_declarator } }
+---
+id: ts-smell-fn
+language: TypeScript
+rule:
+  any:
+    - kind: function_declaration
+      has: { field: name, pattern: $NAME }
+    - kind: generator_function_declaration
+      has: { field: name, pattern: $NAME }
+    - kind: method_definition
+      any:
+        - has: { regex: ^set$ }
+        - has: { field: name, pattern: $NAME }
+    - kind: function_expression
+      any:
+        - has: { field: name, pattern: $NAME }
+        - inside: { kind: variable_declarator, has: { field: name, pattern: $NAME } }
+        - inside: { kind: public_field_definition, has: { field: name, pattern: $NAME } }
+        - inside: { kind: pair, has: { field: key, pattern: $NAME } }
+    - kind: generator_function
+      any:
+        - has: { field: name, pattern: $NAME }
+        - inside: { kind: variable_declarator, has: { field: name, pattern: $NAME } }
+        - inside: { kind: public_field_definition, has: { field: name, pattern: $NAME } }
+        - inside: { kind: pair, has: { field: key, pattern: $NAME } }
+    - kind: arrow_function
+      any:
+        - inside: { kind: variable_declarator, has: { field: name, pattern: $NAME } }
+        - inside: { kind: public_field_definition, has: { field: name, pattern: $NAME } }
+        - inside: { kind: pair, has: { field: key, pattern: $NAME } }
+---
+id: ts-smell-bool-param
+language: TypeScript
+rule:
+  all:
+    - any:
+        - kind: required_parameter
+        - kind: optional_parameter
+    - any:
+        - has:
+            kind: type_annotation
+            has:
+              kind: predefined_type
+              regex: ^boolean$
+        - has:
+            field: value
+            any:
+              - kind: "true"
+              - kind: "false"
+    - inside:
+        kind: formal_parameters
+        inside:
+          any:
+            - kind: function_declaration
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - all:
+                - any:
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: arrow_function
+                - not:
+                    inside: { kind: arguments }
+---
+id: ts-smell-module-var
+language: TypeScript
+rule:
+  kind: identifier
+  inside:
+    kind: variable_declarator
+    field: name
+    inside:
+      all:
+        - any:
+            - kind: lexical_declaration
+              has: { regex: ^let$ }
+            - kind: variable_declaration
+        - any:
+            - inside: { kind: program }
+            - inside:
+                kind: export_statement
+                inside: { kind: program }
+---
+id: ts-smell-fn-scope
+language: TypeScript
+rule:
+  any:
+    - kind: function_declaration
+    - kind: generator_function_declaration
+    - kind: method_definition
+    - kind: function_expression
+    - kind: generator_function
+    - kind: arrow_function
+---
+id: ts-smell-fn-write
+language: TypeScript
+rule:
+  kind: identifier
+  any:
+    - inside: { kind: assignment_expression, field: left }
+    - inside: { kind: augmented_assignment_expression, field: left }
+    - inside: { kind: update_expression, field: argument }
+  inside:
+    stopBy: end
+    any:
+      - kind: function_declaration
+      - kind: generator_function_declaration
+      - kind: method_definition
+      - kind: function_expression
+      - kind: generator_function
+      - kind: arrow_function
+---
+id: ts-smell-fn-local
+language: TypeScript
+rule:
+  any:
+    - kind: identifier
+      any:
+        - inside: { stopBy: end, kind: formal_parameters }
+        - inside: { kind: arrow_function, field: parameter }
+        - inside: { kind: catch_clause, field: parameter }
+        - inside: { stopBy: end, any: [{ kind: array_pattern }, { kind: object_pattern }], inside: { kind: catch_clause, field: parameter } }
+        - inside: { kind: function_declaration, field: name }
+        - inside: { kind: generator_function_declaration, field: name }
+        - inside: { kind: class_declaration, field: name }
+        - inside:
+            stopBy: end
+            kind: variable_declarator
+            inside:
+              any:
+                - kind: lexical_declaration
+                - kind: variable_declaration
+    - kind: shorthand_property_identifier_pattern
+      any:
+        - inside: { stopBy: end, kind: formal_parameters }
+        - inside: { stopBy: end, any: [{ kind: array_pattern }, { kind: object_pattern }], inside: { kind: catch_clause, field: parameter } }
+        - inside: { stopBy: end, kind: variable_declarator }
+  inside:
+    stopBy: end
+    any:
+      - kind: function_declaration
+      - kind: generator_function_declaration
+      - kind: method_definition
+      - kind: function_expression
+      - kind: generator_function
+      - kind: arrow_function
+---
+id: ts-smell-export
+language: TypeScript
+rule:
+  kind: export_statement
+  inside: { kind: program }
+  any:
+    - has:
+        kind: function_declaration
+        any:
+          - has: { field: name, pattern: $NAME }
+          - not: { has: { field: name, regex: . } }
+    - has:
+        kind: generator_function_declaration
+        any:
+          - has: { field: name, pattern: $NAME }
+          - not: { has: { field: name, regex: . } }
+    - has: { kind: function_expression }
+    - has: { kind: generator_function }
+    - has: { kind: arrow_function }
+    - has: { kind: class_declaration }
+    - has: { kind: abstract_class_declaration }
+    - has: { kind: class }
+    - has:
+        any:
+          - kind: lexical_declaration
+          - kind: variable_declaration
+        has:
+          kind: variable_declarator
+          has:
+            field: value
+            any:
+              - kind: arrow_function
+              - kind: function_expression
+              - kind: generator_function
+---
+id: ts-smell-overload
+language: TypeScript
+rule:
+  kind: export_statement
+  inside: { kind: program }
+  has:
+    kind: function_signature
+    has: { field: name, pattern: $NAME }
+---
+id: ts-smell-comment
+language: TypeScript
+rule:
+  kind: comment
+---
+id: ts-smell-catch
+language: TypeScript
+rule:
+  kind: catch_clause
+  has:
+    field: body
+    kind: statement_block
+    has:
+      not:
+        any:
+          - regex: "^[{}]$"
+          - kind: comment
+---
+id: ts-smell-catch-param
+language: TypeScript
+rule:
+  any:
+    - kind: identifier
+      inside: { kind: catch_clause, field: parameter }
+    - kind: object_pattern
+      inside: { kind: catch_clause, field: parameter }
+    - kind: array_pattern
+      inside: { kind: catch_clause, field: parameter }
+---
+id: ts-smell-promise-catch
+language: TypeScript
+rule:
+  any:
+    - kind: arrow_function
+    - kind: function_expression
+  inside:
+    kind: arguments
+    inside:
+      kind: call_expression
+      has:
+        field: function
+        kind: member_expression
+        has:
+          field: property
+          regex: ^catch$
+---
+id: ts-smell-promise-param
+language: TypeScript
+rule:
+  any:
+    - kind: identifier
+      any:
+        - inside:
+            kind: arrow_function
+            field: parameter
+            inside: { matches: promise-args }
+        - inside:
+            field: pattern
+            any:
+              - kind: required_parameter
+              - kind: optional_parameter
+            inside:
+              kind: formal_parameters
+              inside: { matches: promise-handler }
+    - kind: object_pattern
+      inside:
+        field: pattern
+        any:
+          - kind: required_parameter
+          - kind: optional_parameter
+        inside:
+          kind: formal_parameters
+          inside: { matches: promise-handler }
+    - kind: array_pattern
+      inside:
+        field: pattern
+        any:
+          - kind: required_parameter
+          - kind: optional_parameter
+        inside:
+          kind: formal_parameters
+          inside: { matches: promise-handler }
+utils:
+  promise-args:
+    kind: arguments
+    inside:
+      kind: call_expression
+      has:
+        field: function
+        kind: member_expression
+        has:
+          field: property
+          regex: ^catch$
+  promise-handler:
+    any:
+      - kind: arrow_function
+      - kind: function_expression
+    inside: { matches: promise-args }
+---
+id: ts-smell-handler-body-ident
+language: TypeScript
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: shorthand_property_identifier
+    - any:
+        - inside:
+            stopBy: end
+            kind: statement_block
+            inside: { kind: catch_clause }
+        - all:
+            - inside:
+                stopBy: end
+                any:
+                  - kind: arrow_function
+                  - kind: function_expression
+                inside:
+                  kind: arguments
+                  inside:
+                    kind: call_expression
+                    has:
+                      field: function
+                      kind: member_expression
+                      has:
+                        field: property
+                        regex: ^catch$
+            - not:
+                any:
+                  - inside: { kind: arrow_function, field: parameter }
+                  - inside: { stopBy: end, kind: formal_parameters, inside: { any: [{ kind: arrow_function }, { kind: function_expression }], inside: { kind: arguments } } }
+---
+id: ts-smell-handler-throw
+language: TypeScript
+rule:
+  kind: throw_statement
+  any:
+    - inside:
+        stopBy: end
+        kind: statement_block
+        inside: { kind: catch_clause }
+    - inside:
+        stopBy: end
+        any:
+          - kind: arrow_function
+          - kind: function_expression
+        inside:
+          kind: arguments
+          inside:
+            kind: call_expression
+            has:
+              field: function
+              kind: member_expression
+              has:
+                field: property
+                regex: ^catch$
+---
+id: tsx-smell-class
+language: Tsx
+rule:
+  all:
+    - any:
+        - kind: class_declaration
+        - kind: abstract_class_declaration
+        - kind: class
+    - any:
+        - has: { field: name, pattern: $NAME }
+        - all:
+            - not: { has: { field: name, regex: . } }
+            - inside: { kind: variable_declarator, has: { field: name, pattern: $VAR } }
+        - all:
+            - not: { has: { field: name, regex: . } }
+            - not: { inside: { kind: variable_declarator } }
+---
+id: tsx-smell-fn
+language: Tsx
+rule:
+  any:
+    - kind: function_declaration
+      has: { field: name, pattern: $NAME }
+    - kind: generator_function_declaration
+      has: { field: name, pattern: $NAME }
+    - kind: method_definition
+      any:
+        - has: { regex: ^set$ }
+        - has: { field: name, pattern: $NAME }
+    - kind: function_expression
+      any:
+        - has: { field: name, pattern: $NAME }
+        - inside: { kind: variable_declarator, has: { field: name, pattern: $NAME } }
+        - inside: { kind: public_field_definition, has: { field: name, pattern: $NAME } }
+        - inside: { kind: pair, has: { field: key, pattern: $NAME } }
+    - kind: generator_function
+      any:
+        - has: { field: name, pattern: $NAME }
+        - inside: { kind: variable_declarator, has: { field: name, pattern: $NAME } }
+        - inside: { kind: public_field_definition, has: { field: name, pattern: $NAME } }
+        - inside: { kind: pair, has: { field: key, pattern: $NAME } }
+    - kind: arrow_function
+      any:
+        - inside: { kind: variable_declarator, has: { field: name, pattern: $NAME } }
+        - inside: { kind: public_field_definition, has: { field: name, pattern: $NAME } }
+        - inside: { kind: pair, has: { field: key, pattern: $NAME } }
+---
+id: tsx-smell-bool-param
+language: Tsx
+rule:
+  all:
+    - any:
+        - kind: required_parameter
+        - kind: optional_parameter
+    - any:
+        - has:
+            kind: type_annotation
+            has:
+              kind: predefined_type
+              regex: ^boolean$
+        - has:
+            field: value
+            any:
+              - kind: "true"
+              - kind: "false"
+    - inside:
+        kind: formal_parameters
+        inside:
+          any:
+            - kind: function_declaration
+            - kind: generator_function_declaration
+            - kind: method_definition
+            - all:
+                - any:
+                    - kind: function_expression
+                    - kind: generator_function
+                    - kind: arrow_function
+                - not:
+                    inside: { kind: arguments }
+---
+id: tsx-smell-module-var
+language: Tsx
+rule:
+  kind: identifier
+  inside:
+    kind: variable_declarator
+    field: name
+    inside:
+      all:
+        - any:
+            - kind: lexical_declaration
+              has: { regex: ^let$ }
+            - kind: variable_declaration
+        - any:
+            - inside: { kind: program }
+            - inside:
+                kind: export_statement
+                inside: { kind: program }
+---
+id: tsx-smell-fn-scope
+language: Tsx
+rule:
+  any:
+    - kind: function_declaration
+    - kind: generator_function_declaration
+    - kind: method_definition
+    - kind: function_expression
+    - kind: generator_function
+    - kind: arrow_function
+---
+id: tsx-smell-fn-write
+language: Tsx
+rule:
+  kind: identifier
+  any:
+    - inside: { kind: assignment_expression, field: left }
+    - inside: { kind: augmented_assignment_expression, field: left }
+    - inside: { kind: update_expression, field: argument }
+  inside:
+    stopBy: end
+    any:
+      - kind: function_declaration
+      - kind: generator_function_declaration
+      - kind: method_definition
+      - kind: function_expression
+      - kind: generator_function
+      - kind: arrow_function
+---
+id: tsx-smell-fn-local
+language: Tsx
+rule:
+  any:
+    - kind: identifier
+      any:
+        - inside: { stopBy: end, kind: formal_parameters }
+        - inside: { kind: arrow_function, field: parameter }
+        - inside: { kind: catch_clause, field: parameter }
+        - inside: { stopBy: end, any: [{ kind: array_pattern }, { kind: object_pattern }], inside: { kind: catch_clause, field: parameter } }
+        - inside: { kind: function_declaration, field: name }
+        - inside: { kind: generator_function_declaration, field: name }
+        - inside: { kind: class_declaration, field: name }
+        - inside:
+            stopBy: end
+            kind: variable_declarator
+            inside:
+              any:
+                - kind: lexical_declaration
+                - kind: variable_declaration
+    - kind: shorthand_property_identifier_pattern
+      any:
+        - inside: { stopBy: end, kind: formal_parameters }
+        - inside: { stopBy: end, any: [{ kind: array_pattern }, { kind: object_pattern }], inside: { kind: catch_clause, field: parameter } }
+        - inside: { stopBy: end, kind: variable_declarator }
+  inside:
+    stopBy: end
+    any:
+      - kind: function_declaration
+      - kind: generator_function_declaration
+      - kind: method_definition
+      - kind: function_expression
+      - kind: generator_function
+      - kind: arrow_function
+---
+id: tsx-smell-export
+language: Tsx
+rule:
+  kind: export_statement
+  inside: { kind: program }
+  any:
+    - has:
+        kind: function_declaration
+        any:
+          - has: { field: name, pattern: $NAME }
+          - not: { has: { field: name, regex: . } }
+    - has:
+        kind: generator_function_declaration
+        any:
+          - has: { field: name, pattern: $NAME }
+          - not: { has: { field: name, regex: . } }
+    - has: { kind: function_expression }
+    - has: { kind: generator_function }
+    - has: { kind: arrow_function }
+    - has: { kind: class_declaration }
+    - has: { kind: abstract_class_declaration }
+    - has: { kind: class }
+    - has:
+        any:
+          - kind: lexical_declaration
+          - kind: variable_declaration
+        has:
+          kind: variable_declarator
+          has:
+            field: value
+            any:
+              - kind: arrow_function
+              - kind: function_expression
+              - kind: generator_function
+---
+id: tsx-smell-overload
+language: Tsx
+rule:
+  kind: export_statement
+  inside: { kind: program }
+  has:
+    kind: function_signature
+    has: { field: name, pattern: $NAME }
+---
+id: tsx-smell-comment
+language: Tsx
+rule:
+  kind: comment
+---
+id: tsx-smell-catch
+language: Tsx
+rule:
+  kind: catch_clause
+  has:
+    field: body
+    kind: statement_block
+    has:
+      not:
+        any:
+          - regex: "^[{}]$"
+          - kind: comment
+---
+id: tsx-smell-catch-param
+language: Tsx
+rule:
+  any:
+    - kind: identifier
+      inside: { kind: catch_clause, field: parameter }
+    - kind: object_pattern
+      inside: { kind: catch_clause, field: parameter }
+    - kind: array_pattern
+      inside: { kind: catch_clause, field: parameter }
+---
+id: tsx-smell-promise-catch
+language: Tsx
+rule:
+  any:
+    - kind: arrow_function
+    - kind: function_expression
+  inside:
+    kind: arguments
+    inside:
+      kind: call_expression
+      has:
+        field: function
+        kind: member_expression
+        has:
+          field: property
+          regex: ^catch$
+---
+id: tsx-smell-promise-param
+language: Tsx
+rule:
+  any:
+    - kind: identifier
+      any:
+        - inside:
+            kind: arrow_function
+            field: parameter
+            inside: { matches: promise-args }
+        - inside:
+            field: pattern
+            any:
+              - kind: required_parameter
+              - kind: optional_parameter
+            inside:
+              kind: formal_parameters
+              inside: { matches: promise-handler }
+    - kind: object_pattern
+      inside:
+        field: pattern
+        any:
+          - kind: required_parameter
+          - kind: optional_parameter
+        inside:
+          kind: formal_parameters
+          inside: { matches: promise-handler }
+    - kind: array_pattern
+      inside:
+        field: pattern
+        any:
+          - kind: required_parameter
+          - kind: optional_parameter
+        inside:
+          kind: formal_parameters
+          inside: { matches: promise-handler }
+utils:
+  promise-args:
+    kind: arguments
+    inside:
+      kind: call_expression
+      has:
+        field: function
+        kind: member_expression
+        has:
+          field: property
+          regex: ^catch$
+  promise-handler:
+    any:
+      - kind: arrow_function
+      - kind: function_expression
+    inside: { matches: promise-args }
+---
+id: tsx-smell-handler-body-ident
+language: Tsx
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: shorthand_property_identifier
+    - any:
+        - inside:
+            stopBy: end
+            kind: statement_block
+            inside: { kind: catch_clause }
+        - all:
+            - inside:
+                stopBy: end
+                any:
+                  - kind: arrow_function
+                  - kind: function_expression
+                inside:
+                  kind: arguments
+                  inside:
+                    kind: call_expression
+                    has:
+                      field: function
+                      kind: member_expression
+                      has:
+                        field: property
+                        regex: ^catch$
+            - not:
+                any:
+                  - inside: { kind: arrow_function, field: parameter }
+                  - inside: { stopBy: end, kind: formal_parameters, inside: { any: [{ kind: arrow_function }, { kind: function_expression }], inside: { kind: arguments } } }
+---
+id: tsx-smell-handler-throw
+language: Tsx
+rule:
+  kind: throw_statement
+  any:
+    - inside:
+        stopBy: end
+        kind: statement_block
+        inside: { kind: catch_clause }
+    - inside:
+        stopBy: end
+        any:
+          - kind: arrow_function
+          - kind: function_expression
+        inside:
+          kind: arguments
+          inside:
+            kind: call_expression
+            has:
+              field: function
+              kind: member_expression
+              has:
+                field: property
+                regex: ^catch$

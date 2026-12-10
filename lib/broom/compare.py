@@ -24,7 +24,7 @@ from .smells import Smell
 CHECKOUT_SECONDS = 600  # a checkout of a big repo takes a while
 # What a note about a tool says of the smells it measures: the notes name the binary, the smells carry the label of
 # the measurer (`Smell.tool`): python (ruff and the parser), js (oxlint), go, swift, and the real-tree tools by name.
-TOOL_LABELS = {"ruff": "python", "oxlint": "js", "node": "js", "golangci-lint": "go", "swiftlint": "swift"}
+TOOL_LABELS = {"ruff": "python", "oxlint": "js", "golangci-lint": "go", "swiftlint": "swift"}
 
 
 def resolve(repo: Path, rev: str) -> str:

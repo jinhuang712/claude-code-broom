@@ -8,8 +8,8 @@
     "name": "Jin Huang",
     "url": "https://github.com/jinhuang712"
   },
-  "homepage": "https://github.com/jinhuang712/claude-code-broom",
-  "repository": "https://github.com/jinhuang712/claude-code-broom",
+  "homepage": "https://github.com/jinhuang712/broom",
+  "repository": "https://github.com/jinhuang712/broom",
   "suggestedPrompts": [
     "Check what tools and configs this repo is missing with broom doctor and set them up",
     "Scan this repo or my recent changes with broom without modifying files",

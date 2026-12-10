@@ -12,7 +12,7 @@ import tempfile
 import time
 from dataclasses import dataclass
 from pathlib import Path
-from typing import Dict, Iterator, List, Optional, Tuple
+from typing import Dict, Iterable, Iterator, List, Optional, Tuple
 
 from .config import DEAD_CODE, OPTIONAL_NOTE
 from .findings import failure
@@ -36,11 +36,12 @@ OUT_OF_TIME = "timeout:the time of this scan ran out before {tool} measured smel
 
 
 class Budget:
-    """How long the tools of one pass may take between them. A scan of the whole repo, as at session start, has to
-    end; the check of a commit has no budget, and each tool keeps its own timeout."""
+    """How long the tools of one pass may take between them, and which metrics are off. A scan of the whole repo,
+    as at session start, has to end; the check of a commit has no budget, and each tool keeps its own timeout."""
 
-    def __init__(self, seconds: Optional[float] = None) -> None:
+    def __init__(self, seconds: Optional[float] = None, off: Tuple[str, ...] = ()) -> None:
         self.end = None if seconds is None else time.monotonic() + seconds
+        self.off = off
 
     def timeout(self) -> float:
         """What the next tool may take: its usual timeout, or what is left of the budget; 0 when none is."""
@@ -171,11 +172,12 @@ NO_TSGOLINT = (f"{OPTIONAL_NOTE}oxlint-tsgolint is missing, so deprecated TS/JS 
                "(npm i -g oxlint-tsgolint)")
 
 
-def js_config(*, typed: bool) -> dict:
+def js_config(*, typed: bool, cycles: bool = True) -> dict:
     """The oxlint config for the real tree: import cycles, and where tsgolint gives it types, deprecated calls."""
-    rules = {"import/no-cycle": "warn", **({"typescript/no-deprecated": "warn"} if typed else {})}
-    return {"plugins": ["import", "typescript"] if typed else ["import"],
-            "categories": {c: "off" for c in OXLINT_CATEGORIES}, "rules": rules}
+    rules = {**({"import/no-cycle": "warn"} if cycles else {}),
+             **({"typescript/no-deprecated": "warn"} if typed else {})}
+    plugins = (["import"] if cycles else []) + (["typescript"] if typed else [])
+    return {"plugins": plugins, "categories": {c: "off" for c in OXLINT_CATEGORIES}, "rules": rules}
 
 
 def js_row(repo: Path, d: dict) -> Optional[Found]:
@@ -194,20 +196,21 @@ def js_found(repo: Path, rels: List[str], notes: List[str], budget: Budget) -> L
     imports on disk, so the modules the changed files import have to be there; it finds each file's tsconfig itself.
     `typescript/no-deprecated` needs types, so it runs with `--type-aware` where tsgolint is installed (it makes the
     run slower, and a timeout loses the cycles too); without it an `optional:` note says what isn't measured."""
+    want_cycles, want_dep = "import_cycle" not in budget.off, "deprecated_api" not in budget.off
     files = [str(repo / rel) for rel in rels if Path(rel).suffix in JS_EXTS]
-    exe = resolve_bin("oxlint", repo, repo)  # jsmeasure says when it is missing
-    if not files or not exe:
+    exe = resolve_bin("oxlint", repo, repo) if (want_cycles or want_dep) and files else None
+    if not exe:
         return []
     timeout = budget.timeout()
     if not timeout:
         notes.append(OUT_OF_TIME.format(tool="oxlint"))
         return []
-    typed = bool(resolve_bin("tsgolint", repo, repo))
-    if not typed:
+    typed = want_dep and bool(resolve_bin("tsgolint", repo, repo))
+    if want_dep and not typed:
         notes.append(NO_TSGOLINT)  # a hook keeps it to itself: the doctor lists the tool as optional
     with tempfile.TemporaryDirectory(prefix="broom-realtree-") as tmp:
         cfg = Path(tmp) / "oxlint.json"
-        cfg.write_text(json.dumps(js_config(typed=typed)))
+        cfg.write_text(json.dumps(js_config(typed=typed, cycles=want_cycles)))
         rc, out, _ = run([exe, "-c", str(cfg), "-f", "json", "--no-error-on-unmatched-pattern",
                           *(["--type-aware"] if typed else []), *files], repo, timeout=timeout)
     if rc is None:
@@ -319,20 +322,41 @@ def rust_found(repo: Path, rels: List[str], soft: Dict[str, int], notes: List[st
     return found
 
 
+def _want(metrics: Iterable[str], off: Tuple[str, ...]) -> bool:
+    """Whether any metric in `metrics` is enabled (not disabled in `off`)."""
+    return any(m not in off for m in metrics)
+
+
+def _cycles_and_swift(repo: Path, rels: List[str], notes: List[str], budget: Budget) -> List[Found]:
+    """Run cycle detectors and Swift real-tree checks for metrics not in `budget.off`."""
+    found: List[Found] = []
+    for metric, cycles in (("import_cycle", import_cycles), ("import_cycle", rust_import_cycles),
+                           ("folder_cycle", python_folder_cycles), ("folder_cycle", rust_folder_cycles)):
+        if metric not in budget.off:
+            found += [Found(rel, line, metric, "broom") for rel, line in cycles(repo, rels)]
+    if "folder_cycle" not in budget.off:
+        found += [Found(rel, line, "folder_cycle", "dependency-cruiser")
+                  for rel, line in js_folder_cycles(repo, rels, notes, budget.timeout)]
+    if DEAD_CODE not in budget.off:
+        found += [Found(rel, line, DEAD_CODE, "broom", what) for rel, line, what in swift_unused(repo, rels)]
+    if "deprecated_api" not in budget.off:
+        found += [Found(rel, line, "deprecated_api", "swiftc", what)
+                  for rel, line, what in swift_deprecated(repo, rels, notes, budget.timeout)]
+    return found
+
+
 def find_in_real_tree(repo: Path, rels: List[str], soft: Dict[str, int], notes: List[str],
                       budget: Optional[Budget] = None) -> List[Found]:
     """What the tools that need the real tree find in the files `rels` (their package or crate, more exactly).
-    `soft` maps a sized smell to its soft limit; clippy gets those of rustlint.SOFT_LIMITS. The quick tools go
-    first, so clippy, which may be building a crate cold, gets what is left of a `budget`."""
+    `soft` maps a sized smell to its soft limit; clippy gets those of rustlint.SOFT_LIMITS. Tools whose metrics are
+    all in `budget.off` are skipped. The quick tools go first, so clippy gets what is left of a `budget`."""
     budget = budget or Budget()
-    found = go_found(repo, rels, notes, budget) + go_state(repo, rels, notes, budget)
-    found += js_found(repo, rels, notes, budget)
-    for metric, cycles in (("import_cycle", import_cycles), ("import_cycle", rust_import_cycles),
-                           ("folder_cycle", python_folder_cycles), ("folder_cycle", rust_folder_cycles)):
-        found += [Found(rel, line, metric, "broom") for rel, line in cycles(repo, rels)]
-    found += [Found(rel, line, "folder_cycle", "dependency-cruiser")
-              for rel, line in js_folder_cycles(repo, rels, notes, budget.timeout)]
-    found += [Found(rel, line, DEAD_CODE, "broom", what) for rel, line, what in swift_unused(repo, rels)]
-    found += [Found(rel, line, "deprecated_api", "swiftc", what)
-              for rel, line, what in swift_deprecated(repo, rels, notes, budget.timeout)]
-    return found + rust_found(repo, rels, soft, notes, budget)
+    found = go_found(repo, rels, notes, budget) if _want(GO_TYPED.values(), budget.off) else []
+    if "globals" not in budget.off:
+        found += go_state(repo, rels, notes, budget)
+    if _want(("import_cycle", "deprecated_api"), budget.off):
+        found += js_found(repo, rels, notes, budget)
+    found += _cycles_and_swift(repo, rels, notes, budget)
+    if _want(RUST_LINTS.values(), budget.off):
+        found += rust_found(repo, rels, soft, notes, budget)
+    return found

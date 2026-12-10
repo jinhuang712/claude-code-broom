@@ -4,15 +4,14 @@ from __future__ import annotations
 
 import json
 import re
-import shutil
 from pathlib import Path
 from typing import Callable, Dict, List, Optional, Set, Tuple
 
 from .config import SMELL_PRESENCE
 from .gitutil import run
+from .jstree import js_text
 from .reading import TOOL_TIMEOUT, Limits, Reader, number, quoted_name
 from .smell import nothing_key
-from .state import DEFAULTS
 from .syntax import Rules, matches
 from .toolchain import resolve_bin
 
@@ -143,28 +142,6 @@ def read_oxlint(r: Reader, diagnostics: List[dict], metric_of: Callable[[str, st
             r.add(rel, int(span.get("line", 0)), metric, oxlint_value(metric, msg), quoted_name(msg))
 
 
-# broom's own oxlint rules (defaults/oxlint-rules.mjs), for what oxlint has none for. They are JS plugins, an alpha
-# feature, so they run in a pass of their own: an old oxlint or a missing Node costs these smells, no others.
-BROOM_RULES = DEFAULTS / "oxlint-rules.mjs"
-BROOM_RULE_METRICS = {"bool-params": "bool_params", "class-lines": "type_lines", "module-state": "globals",
-                      "commented-code": "commented_code", "missing-docs": "missing_docs",
-                      "broad-catch": "broad_catch"}
-
-
-def broom_rules_config(lim: Limits) -> dict:
-    """The oxlint config for broom's own TS/JS rules (its plugin), with the class-lines limit taken from `lim`."""
-    return {"jsPlugins": [str(BROOM_RULES)], "plugins": ["typescript"],
-            "categories": {c: "off" for c in OXLINT_CATEGORIES},
-            "rules": {"broom/bool-params": "warn", "broom/class-lines": ["warn", {"max": lim["type_lines"][0]}],
-                      "broom/module-state": "warn", "broom/commented-code": "warn", "broom/missing-docs": "warn",
-                      "broom/broad-catch": "warn"}}
-
-
-def broom_rule_metric(rule: str, _msg: str) -> Optional[str]:
-    """The smell metric of one of broom's own rules, by its name; None for a rule broom doesn't measure."""
-    return BROOM_RULE_METRICS.get(rule)
-
-
 CALLBACK_RULES = Rules(only="-test-callback$")  # js-test-callbacks.yml
 CONTAINER_METRICS = ("function_lines", "complexity")
 
@@ -182,16 +159,11 @@ def drop_test_callbacks(r: Reader, rels: List[str]) -> None:
 
 
 def measure_js(r: Reader, rels: List[str], lim: Limits, start: Path) -> None:
-    """Measure the JS and TS files with oxlint, and with broom's own rules when node is there; no oxlint is a note."""
+    """Measure the JS and TS files from their syntax trees (jstree), then with oxlint; no oxlint is a note."""
+    js_text(r, rels, lim)
     exe = resolve_bin("oxlint", start, start)
     if not exe:
         r.notes.append("missing:oxlint (npm i -g oxlint), so TS/JS smells aren't measured")
         return
     read_oxlint(r, run_oxlint(r, exe, "oxlint", oxlint_config(lim), rels), oxlint_metric, lim)
     drop_test_callbacks(r, rels)
-    if shutil.which("node"):
-        read_oxlint(r, run_oxlint(r, exe, "oxlint-rules", broom_rules_config(lim), rels),
-                    broom_rule_metric, lim)
-    else:
-        r.notes.append("node is missing, so boolean flag parameters, long classes, module state, commented-out code, "
-                       "missing doc comments and broad catches in TS/JS aren't measured")

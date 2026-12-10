@@ -1,0 +1,328 @@
+id: js-smell-class
+language: JavaScript
+rule:
+  all:
+    - any:
+        - kind: class_declaration
+        - kind: class
+    - any:
+        - has: { field: name, pattern: $NAME }
+        - all:
+            - not: { has: { field: name, regex: . } }
+            - inside: { kind: variable_declarator, has: { field: name, pattern: $VAR } }
+        - all:
+            - not: { has: { field: name, regex: . } }
+            - not: { inside: { kind: variable_declarator } }
+---
+id: js-smell-fn
+language: JavaScript
+rule:
+  any:
+    - kind: function_declaration
+      has: { field: name, pattern: $NAME }
+    - kind: generator_function_declaration
+      has: { field: name, pattern: $NAME }
+    - kind: method_definition
+      any:
+        - has: { regex: ^set$ }
+        - has: { field: name, pattern: $NAME }
+    - kind: function_expression
+      any:
+        - has: { field: name, pattern: $NAME }
+        - inside: { kind: variable_declarator, has: { field: name, pattern: $NAME } }
+        - inside: { kind: field_definition, has: { field: property, pattern: $NAME } }
+        - inside: { kind: pair, has: { field: key, pattern: $NAME } }
+    - kind: generator_function
+      any:
+        - has: { field: name, pattern: $NAME }
+        - inside: { kind: variable_declarator, has: { field: name, pattern: $NAME } }
+        - inside: { kind: field_definition, has: { field: property, pattern: $NAME } }
+        - inside: { kind: pair, has: { field: key, pattern: $NAME } }
+    - kind: arrow_function
+      any:
+        - inside: { kind: variable_declarator, has: { field: name, pattern: $NAME } }
+        - inside: { kind: field_definition, has: { field: property, pattern: $NAME } }
+        - inside: { kind: pair, has: { field: key, pattern: $NAME } }
+---
+id: js-smell-bool-param
+language: JavaScript
+rule:
+  kind: assignment_pattern
+  has:
+    field: right
+    any:
+      - kind: "true"
+      - kind: "false"
+  inside:
+    kind: formal_parameters
+    inside:
+      any:
+        - kind: function_declaration
+        - kind: generator_function_declaration
+        - kind: method_definition
+        - all:
+            - any:
+                - kind: function_expression
+                - kind: generator_function
+                - kind: arrow_function
+            - not:
+                inside: { kind: arguments }
+---
+id: js-smell-module-var
+language: JavaScript
+rule:
+  kind: identifier
+  inside:
+    kind: variable_declarator
+    field: name
+    inside:
+      all:
+        - any:
+            - kind: lexical_declaration
+              has: { regex: ^let$ }
+            - kind: variable_declaration
+        - any:
+            - inside: { kind: program }
+            - inside:
+                kind: export_statement
+                inside: { kind: program }
+---
+id: js-smell-fn-scope
+language: JavaScript
+rule:
+  any:
+    - kind: function_declaration
+    - kind: generator_function_declaration
+    - kind: method_definition
+    - kind: function_expression
+    - kind: generator_function
+    - kind: arrow_function
+---
+id: js-smell-fn-write
+language: JavaScript
+rule:
+  kind: identifier
+  any:
+    - inside: { kind: assignment_expression, field: left }
+    - inside: { kind: augmented_assignment_expression, field: left }
+    - inside: { kind: update_expression, field: argument }
+  inside:
+    stopBy: end
+    any:
+      - kind: function_declaration
+      - kind: generator_function_declaration
+      - kind: method_definition
+      - kind: function_expression
+      - kind: generator_function
+      - kind: arrow_function
+---
+id: js-smell-fn-local
+language: JavaScript
+rule:
+  any:
+    - kind: identifier
+      any:
+        - inside: { stopBy: end, kind: formal_parameters }
+        - inside: { kind: arrow_function, field: parameter }
+        - inside: { kind: catch_clause, field: parameter }
+        - inside: { stopBy: end, any: [{ kind: array_pattern }, { kind: object_pattern }], inside: { kind: catch_clause, field: parameter } }
+        - inside: { kind: function_declaration, field: name }
+        - inside: { kind: generator_function_declaration, field: name }
+        - inside: { kind: class_declaration, field: name }
+        - inside:
+            stopBy: end
+            kind: variable_declarator
+            inside:
+              any:
+                - kind: lexical_declaration
+                - kind: variable_declaration
+    - kind: shorthand_property_identifier_pattern
+      any:
+        - inside: { stopBy: end, kind: formal_parameters }
+        - inside: { stopBy: end, any: [{ kind: array_pattern }, { kind: object_pattern }], inside: { kind: catch_clause, field: parameter } }
+        - inside: { stopBy: end, kind: variable_declarator }
+  inside:
+    stopBy: end
+    any:
+      - kind: function_declaration
+      - kind: generator_function_declaration
+      - kind: method_definition
+      - kind: function_expression
+      - kind: generator_function
+      - kind: arrow_function
+---
+id: js-smell-export
+language: JavaScript
+rule:
+  kind: export_statement
+  inside: { kind: program }
+  any:
+    - has:
+        kind: function_declaration
+        any:
+          - has: { field: name, pattern: $NAME }
+          - not: { has: { field: name, regex: . } }
+    - has:
+        kind: generator_function_declaration
+        any:
+          - has: { field: name, pattern: $NAME }
+          - not: { has: { field: name, regex: . } }
+    - has: { kind: function_expression }
+    - has: { kind: generator_function }
+    - has: { kind: arrow_function }
+    - has: { kind: class_declaration }
+    - has: { kind: class }
+    - has:
+        any:
+          - kind: lexical_declaration
+          - kind: variable_declaration
+        has:
+          kind: variable_declarator
+          has:
+            field: value
+            any:
+              - kind: arrow_function
+              - kind: function_expression
+              - kind: generator_function
+---
+id: js-smell-comment
+language: JavaScript
+rule:
+  kind: comment
+---
+id: js-smell-catch
+language: JavaScript
+rule:
+  kind: catch_clause
+  has:
+    field: body
+    kind: statement_block
+    has:
+      not:
+        any:
+          - regex: "^[{}]$"
+          - kind: comment
+---
+id: js-smell-catch-param
+language: JavaScript
+rule:
+  any:
+    - kind: identifier
+      inside: { kind: catch_clause, field: parameter }
+    - kind: object_pattern
+      inside: { kind: catch_clause, field: parameter }
+    - kind: array_pattern
+      inside: { kind: catch_clause, field: parameter }
+---
+id: js-smell-promise-catch
+language: JavaScript
+rule:
+  any:
+    - kind: arrow_function
+    - kind: function_expression
+  inside:
+    kind: arguments
+    inside:
+      kind: call_expression
+      has:
+        field: function
+        kind: member_expression
+        has:
+          field: property
+          regex: ^catch$
+---
+id: js-smell-promise-param
+language: JavaScript
+rule:
+  any:
+    - kind: identifier
+      any:
+        - inside:
+            kind: arrow_function
+            field: parameter
+            inside: { matches: promise-args }
+        - inside:
+            kind: formal_parameters
+            inside: { matches: promise-handler }
+    - kind: object_pattern
+      inside:
+        kind: formal_parameters
+        inside: { matches: promise-handler }
+    - kind: array_pattern
+      inside:
+        kind: formal_parameters
+        inside: { matches: promise-handler }
+utils:
+  promise-args:
+    kind: arguments
+    inside:
+      kind: call_expression
+      has:
+        field: function
+        kind: member_expression
+        has:
+          field: property
+          regex: ^catch$
+  promise-handler:
+    any:
+      - kind: arrow_function
+      - kind: function_expression
+    inside: { matches: promise-args }
+---
+id: js-smell-handler-body-ident
+language: JavaScript
+rule:
+  all:
+    - any:
+        - kind: identifier
+        - kind: shorthand_property_identifier
+    - any:
+        - inside:
+            stopBy: end
+            kind: statement_block
+            inside: { kind: catch_clause }
+        - all:
+            - inside:
+                stopBy: end
+                any:
+                  - kind: arrow_function
+                  - kind: function_expression
+                inside:
+                  kind: arguments
+                  inside:
+                    kind: call_expression
+                    has:
+                      field: function
+                      kind: member_expression
+                      has:
+                        field: property
+                        regex: ^catch$
+            - not:
+                any:
+                  - inside: { kind: arrow_function, field: parameter }
+                  - inside: { stopBy: end, kind: formal_parameters, inside: { any: [{ kind: arrow_function }, { kind: function_expression }], inside: { kind: arguments } } }
+---
+id: js-smell-handler-throw
+language: JavaScript
+rule:
+  kind: throw_statement
+  any:
+    - inside:
+        stopBy: end
+        kind: statement_block
+        inside: { kind: catch_clause }
+    - inside:
+        stopBy: end
+        any:
+          - kind: arrow_function
+          - kind: function_expression
+        inside:
+          kind: arguments
+          inside:
+            kind: call_expression
+            has:
+              field: function
+              kind: member_expression
+              has:
+                field: property
+                regex: ^catch$

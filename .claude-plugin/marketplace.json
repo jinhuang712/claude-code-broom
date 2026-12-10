@@ -1,17 +1,17 @@
 {
-  "name": "claude-code-broom",
+  "name": "broom",
   "owner": {
     "name": "Jin Huang"
   },
   "metadata": {
-    "description": "broom: autonomous code hygiene for Claude Code",
+    "description": "broom: autonomous code hygiene for coding agents",
     "version": "0.32.7"
   },
   "plugins": [
     {
       "name": "broom",
       "source": "./",
-      "description": "Holds Claude's changes to the project's rules, and measures a repo's smells and rot",
+      "description": "Holds the coding agent's changes to the project's rules, and measures a repo's smells and rot",
       "category": "development",
       "tags": ["format", "lint", "pre-commit", "lsp", "quality"]
     }

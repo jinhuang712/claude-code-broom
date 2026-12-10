@@ -115,7 +115,7 @@ class OtherLanguagesTest(NewSmellCase):
         self.assertEqual([m for m, _ in found], ["missing_docs"])
         self.assertEqual(found[0][1], [6])
 
-    @unittest.skipUnless(shutil.which("oxlint") and shutil.which("node"), "oxlint or node missing")
+    @unittest.skipUnless(shutil.which("ast-grep"), "ast-grep missing")
     def test_an_exported_ts_function_or_class_with_no_comment_counts(self) -> None:
         before = text("/** Old. */", "export function old(): number {", "  return 1;", "}")
         after = before + text(
@@ -136,7 +136,7 @@ class OtherLanguagesTest(NewSmellCase):
         after = before + text("", "public func fresh() {}", "", "func hidden() {}")
         self.assertEqual(self.changed("a.swift", before, after), [("missing_docs", [4])])
 
-    @unittest.skipUnless(shutil.which("oxlint") and shutil.which("node"), "oxlint or node missing")
+    @unittest.skipUnless(shutil.which("ast-grep"), "ast-grep missing")
     def test_a_ts_handler_that_ignores_the_error_and_throws_nothing_is_found(self) -> None:
         before = "export const x = 1;\n"
         after = before + text(
@@ -159,7 +159,7 @@ class OtherLanguagesTest(NewSmellCase):
             "}")
         self.assertEqual(self.changed("src/a.ts", before, after), [("broad_catch", [5, 6, 13, 14, 15, 16])])
 
-    @unittest.skipUnless(shutil.which("oxlint") and shutil.which("node"), "oxlint or node missing")
+    @unittest.skipUnless(shutil.which("ast-grep"), "ast-grep missing")
     def test_an_old_ts_handler_stays_quiet_when_the_change_is_elsewhere(self) -> None:
         old = text("/** Old. */", "export function old(a: () => void): void {", "  try { a(); } catch (e) { a(); }", "}")
         self.assertEqual(self.changed("src/a.ts", old, old + "export const x = 1;\n"), [])

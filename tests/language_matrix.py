@@ -12,7 +12,7 @@ from pathlib import Path
 from typing import ContextManager, Dict, Optional, Tuple
 from unittest import mock
 
-from isolation import DEFAULT_DATA
+from isolation import DEFAULT_DATA, LEGACY_DEFAULT_DATA
 from support import BroomCase
 
 from broom.config import DEAD_CODE, SMELL_LIMITS, SMELL_PRESENCE
@@ -29,7 +29,9 @@ SWIFT_EXEMPT = {"import_cycle", "folder_cycle"}
 RUST_EXEMPT: set = set()
 
 
-REAL_OWN = DEFAULT_DATA / "node"  # broom's own dependency-cruiser in the user's real data directory, read only
+# broom's own dependency-cruiser in the user's real data directory, read only.
+REAL_OWN = next((d / "node" for d in (DEFAULT_DATA, LEGACY_DEFAULT_DATA) if (d / "node").is_dir()),
+                DEFAULT_DATA / "node")
 
 
 def real_copy() -> ContextManager:

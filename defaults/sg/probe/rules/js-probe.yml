@@ -1,0 +1,127 @@
+id: js-probe-error
+language: TypeScript
+rule:
+  any:
+    - kind: ERROR
+    - kind: statement_block
+      not: { regex: "\\}$" }
+    - kind: formal_parameters
+      not: { regex: "\\)$" }
+    - kind: arguments
+      not: { regex: "\\)$" }
+    - kind: parenthesized_expression
+      not: { regex: "\\)$" }
+    - kind: object
+      not: { regex: "\\}$" }
+    - kind: array
+      not: { regex: "\\]$" }
+---
+id: js-probe-code
+language: TypeScript
+rule:
+  any:
+    - kind: lexical_declaration
+    - kind: variable_declaration
+    - kind: function_declaration
+    - kind: generator_function_declaration
+    - kind: class_declaration
+    - kind: abstract_class_declaration
+    - kind: interface_declaration
+    - kind: type_alias_declaration
+    - kind: enum_declaration
+    - kind: import_statement
+    - kind: export_statement
+    - kind: if_statement
+    - kind: for_statement
+    - kind: for_in_statement
+    - kind: while_statement
+    - kind: do_statement
+    - kind: switch_statement
+    - kind: try_statement
+    - kind: throw_statement
+    - kind: return_statement
+    - kind: break_statement
+    - kind: continue_statement
+    - kind: debugger_statement
+    - kind: expression_statement
+      any:
+        - has: { kind: call_expression }
+        - has: { kind: new_expression }
+        - has: { kind: assignment_expression }
+        - has: { kind: augmented_assignment_expression }
+        - has: { kind: update_expression }
+        - has: { kind: await_expression }
+        - has: { kind: yield_expression }
+        - has: { kind: arrow_function }
+        - has: { regex: ";$" }
+  not:
+    any:
+      - kind: labeled_statement
+      - inside:
+          stopBy: end
+          kind: labeled_statement
+---
+id: tsx-probe-error
+language: Tsx
+rule:
+  any:
+    - kind: ERROR
+    - kind: statement_block
+      not: { regex: "\\}$" }
+    - kind: formal_parameters
+      not: { regex: "\\)$" }
+    - kind: arguments
+      not: { regex: "\\)$" }
+    - kind: parenthesized_expression
+      not: { regex: "\\)$" }
+    - kind: object
+      not: { regex: "\\}$" }
+    - kind: array
+      not: { regex: "\\]$" }
+---
+id: tsx-probe-code
+language: Tsx
+rule:
+  any:
+    - kind: lexical_declaration
+    - kind: variable_declaration
+    - kind: function_declaration
+    - kind: generator_function_declaration
+    - kind: class_declaration
+    - kind: abstract_class_declaration
+    - kind: interface_declaration
+    - kind: type_alias_declaration
+    - kind: enum_declaration
+    - kind: import_statement
+    - kind: export_statement
+    - kind: if_statement
+    - kind: for_statement
+    - kind: for_in_statement
+    - kind: while_statement
+    - kind: do_statement
+    - kind: switch_statement
+    - kind: try_statement
+    - kind: throw_statement
+    - kind: return_statement
+    - kind: break_statement
+    - kind: continue_statement
+    - kind: debugger_statement
+    - kind: expression_statement
+      any:
+        - has: { kind: call_expression }
+        - has: { kind: new_expression }
+        - has: { kind: assignment_expression }
+        - has: { kind: augmented_assignment_expression }
+        - has: { kind: update_expression }
+        - has: { kind: await_expression }
+        - has: { kind: yield_expression }
+        - has: { kind: arrow_function }
+        - has: { kind: jsx_element }
+        - has: { kind: jsx_self_closing_element }
+        - has: { regex: ";$" }
+  not:
+    any:
+      - kind: labeled_statement
+      - inside:
+          stopBy: end
+          kind: labeled_statement

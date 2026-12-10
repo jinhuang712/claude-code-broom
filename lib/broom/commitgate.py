@@ -15,6 +15,7 @@ import os
 import re
 import shlex
 import time
+from concurrent.futures import ThreadPoolExecutor
 from pathlib import Path
 from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
@@ -88,15 +89,19 @@ def checked(files: List[Path], base: str = "HEAD", turn: Optional[Path] = None) 
     files = [f for repo, group in by_repo(files).items() for f in unpassed(repo, group, worktree_blobs(repo, group))]
     if not files:
         return Checked([], [], [])
-    issues, notes = run_checks(files, remember=True)
     known = baseline_keys(files)
     changed, groups = ChangedLines(base), by_repo(files)
+    with ThreadPoolExecutor(max_workers=len(groups) + 1) as pool:
+        lint_fut = pool.submit(run_checks, files, remember=True)
+        smell_futs = [pool.submit(gate_smells, repo, group, known, base) for repo, group in groups.items()]
+        issues, notes = lint_fut.result()
+        smell_results = [fut.result() for fut in smell_futs]
     every = select(issues, set(files), set(), changed)
     blocking = [i for i in every if issue_key(i) not in known]
     collapsed = len(every) - len(blocking)
     told: List[Smell] = []
-    for repo, group in groups.items():
-        smell_stops, smell_told, smell_notes, smell_known = gate_smells(repo, group, known, base)
+    notes = list(notes)
+    for smell_stops, smell_told, smell_notes, smell_known in smell_results:
         blocking += smell_stops
         told += smell_told
         notes += smell_notes

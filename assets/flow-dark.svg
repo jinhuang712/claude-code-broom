@@ -8,7 +8,7 @@
 <text x="139.0" y="147.0" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">you</text>
 <text x="139.0" y="169.0" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#9aa4af" text-anchor="middle">ask, and read</text>
 <rect x="64" y="220" width="150" height="168" rx="14" fill="none" stroke="#30363d" stroke-width="1.5"/>
-<text x="139.0" y="302.0" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">Claude</text>
+<text x="139.0" y="302.0" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="18" fill="#ffffff" text-anchor="middle" font-weight="700">Agent</text>
 <text x="139.0" y="324.0" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#9aa4af" text-anchor="middle">the agent</text>
 <rect x="64" y="406" width="150" height="44" rx="14" fill="none" stroke="#30363d" stroke-width="1.5"/>
 <text x="139.0" y="433.5" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#b1bac4" text-anchor="middle" font-weight="700">git</text>
@@ -29,28 +29,28 @@
 <text x="936" y="185" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#6e7681" text-anchor="middle">quiet</text>
 <path d="M214,242.0 L247,242.0" fill="none" stroke="#6e7681" stroke-width="1.5" marker-end="url(#mute)"/>
 <rect x="250" y="220" width="280" height="44" rx="22.0" fill="none" stroke="#30363d" stroke-width="1.5"/>
-<text x="390.0" y="247.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="middle">Claude edits a file</text>
+<text x="390.0" y="247.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="middle">Agent edits a file</text>
 <path d="M530,242.0 L563,242.0" fill="none" stroke="#6e7681" stroke-width="1.5" marker-end="url(#mute)"/>
 <text x="586" y="247.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="start">formats · fast lint</text>
 <rect x="902" y="228" width="68" height="28" rx="14.0" fill="none" stroke="#30363d" stroke-width="1.5"/>
 <text x="936" y="247" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#9aa4af" text-anchor="middle">tells</text>
 <path d="M214,304.0 L247,304.0" fill="none" stroke="#6e7681" stroke-width="1.5" marker-end="url(#mute)"/>
 <rect x="250" y="282" width="280" height="44" rx="22.0" fill="none" stroke="#30363d" stroke-width="1.5"/>
-<text x="390.0" y="309.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="middle">Claude runs a command</text>
+<text x="390.0" y="309.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="middle">Agent runs a command</text>
 <path d="M530,304.0 L563,304.0" fill="none" stroke="#6e7681" stroke-width="1.5" marker-end="url(#mute)"/>
 <text x="586" y="309.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="start">checks a commit · notes tests</text>
 <rect x="902" y="290" width="68" height="28" rx="14.0" fill="none" stroke="#b8735f" stroke-width="1.5"/>
 <text x="936" y="309" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#b8735f" text-anchor="middle">gate</text>
 <path d="M214,366.0 L247,366.0" fill="none" stroke="#6e7681" stroke-width="1.5" marker-end="url(#mute)"/>
 <rect x="250" y="344" width="280" height="44" rx="22.0" fill="none" stroke="#30363d" stroke-width="1.5"/>
-<text x="390.0" y="371.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="middle">Claude or a subagent stops</text>
+<text x="390.0" y="371.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="middle">Agent or a subagent stops</text>
 <path d="M530,366.0 L563,366.0" fill="none" stroke="#6e7681" stroke-width="1.5" marker-end="url(#mute)"/>
 <text x="586" y="371.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="start">the turn's changes · tests ran</text>
 <rect x="902" y="352" width="68" height="28" rx="14.0" fill="none" stroke="#b8735f" stroke-width="1.5"/>
 <text x="936" y="371" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="14" fill="#b8735f" text-anchor="middle">gate</text>
 <path d="M214,428.0 L247,428.0" fill="none" stroke="#6e7681" stroke-width="1.5" marker-end="url(#mute)"/>
 <rect x="250" y="406" width="280" height="44" rx="22.0" fill="none" stroke="#30363d" stroke-width="1.5"/>
-<text x="390.0" y="433.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="middle">a commit outside Claude</text>
+<text x="390.0" y="433.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="middle">a commit outside the agent</text>
 <path d="M530,428.0 L563,428.0" fill="none" stroke="#6e7681" stroke-width="1.5" marker-end="url(#mute)"/>
 <text x="586" y="433.5" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="16" fill="#b1bac4" text-anchor="start">checks the staged files</text>
 <rect x="902" y="414" width="68" height="28" rx="14.0" fill="none" stroke="#b8735f" stroke-width="1.5"/>
@@ -71,6 +71,6 @@
 <rect x="1022" y="356" width="194" height="92" rx="14" fill="none" stroke="#9580b5" stroke-width="1.5"/>
 <text x="1038" y="384" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="16" fill="#ffffff" text-anchor="start" font-weight="700">language servers</text>
 <text x="1038" y="406" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#9aa4af" text-anchor="start">diagnostics go</text>
-<text x="1038" y="426" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#9aa4af" text-anchor="start">straight to Claude</text>
+<text x="1038" y="426" font-family="ui-rounded, -apple-system, 'SF Pro Rounded', 'Segoe UI', Helvetica, Arial, sans-serif" font-size="14" fill="#9aa4af" text-anchor="start">straight to the agent</text>
 <path d="M986,402.0 L1019,402.0" fill="none" stroke="#9580b5" stroke-width="1.5" stroke-dasharray="5 4" marker-end="url(#violet)"/>
 </svg>

@@ -338,7 +338,7 @@ def find_smells(repo: Path, files: List[Path], base: Optional[str],
     rows = RowCache(repo, lim.measured)
     with tempfile.TemporaryDirectory(prefix="broom-smells-") as tmp, ThreadPoolExecutor(5) as pool:
         soft = {metric: pair[0] for metric, pair in lim.measured.items()}
-        real = pool.submit(find_in_real_tree, repo, list(now_text), soft, notes, Budget(budget))
+        real = pool.submit(find_in_real_tree, repo, list(now_text), soft, notes, Budget(budget, off))
         now = pool.submit(rows.measure, Path(tmp) / "now", now_text, notes)
         before = pool.submit(rows.measure, Path(tmp) / "before", old_text, []) if old_text else None
         clones = None if "duplicate_lines" in off else pool.submit(

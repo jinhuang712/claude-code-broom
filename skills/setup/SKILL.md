@@ -22,9 +22,9 @@ somewhere; don't raise it again unless the user asks for everything.
 
 Ask only before acting on the user's machine or repo: installing tools and adding config files. Never ask the
 user to pick settings. They start at defaults (format after each edit, check at each turn end and at commit, format
-only the changed lines), and the user changes one in `/config` or `.broom.json` when they object.
+only the changed lines), and the user changes one in Claude Code `/config`, `~/.config/broom/config.json`, or `.broom.json` when they object.
 
-Summarize the gaps in plain words, then ask with AskUserQuestion, in one call, only the questions that apply:
+Summarize the gaps in plain words, then ask the user in one question call, only the questions that apply:
 
 1. **Install the missing tools?** Show the commands. Options: install all, once for every repo (recommended):
    `fix_global`, a project's own `node_modules` still wins where it has one; install JS/TS and CSS tools into this
@@ -32,8 +32,8 @@ Summarize the gaps in plain words, then ask with AskUserQuestion, in one call, o
    me pick; skip. Offer the devDependency option only when `fix` and `fix_global` differ.
    `stylelint-config-recommended-scss` and `-less` stay devDependencies either way: stylelint only finds them in
    the project. The list can also hold `broom install-hook`: it adds git's own pre-commit hook to this repo, so
-   commits made outside Claude Code are checked too. It is per repo, so offer it with the tools either way.
-   A `conflict` puts a `claude plugin disable …` command in the list: another plugin serves the same files.
+   commits made outside the agent are checked too. It is per repo, so offer it with the tools either way.
+   When `doctor` reports a Claude Code LSP `conflict`, the list holds a `claude plugin disable …` command: another plugin serves the same files.
    Offer it here with the rest, never as a question of its own.
 2. **Turn on formatting where it's off?** Show the `configure` commands (`configure_global` if they picked the
    once-for-every-repo install): `broom init <dir>` adds default configs and never overwrites. Options: yes
@@ -51,16 +51,20 @@ go to step 4.
   finish it before going on.
 - Change a setting only when the user objects to its default. For all repos:
 
-  ```bash
-  claude plugin install broom@claude-code-broom --config <name>=<value>
-  ```
+  - In Claude Code:
+
+    ```bash
+    claude plugin install broom@broom --config <name>=<value>
+    ```
+
+  - In Antigravity (AGY) or CLI runs: write it to `~/.config/broom/config.json`, for example `{"check_on": "commit"}`.
 
   For this repo only, write it to `.broom.json` at the repo root, for example `{"check_on": "commit"}`; it
   overrides the user settings here. Paths broom should never touch (generated code, vendored code) go in
   `"exclude"` as globs relative to the repo root, for example `["vendor/**", "**/*.pb.go"]`.
 
 - Whole-repo reformat, if picked: `broom sweep --all --fix`.
-- A `claude plugin disable …` command the user picked applies after `/reload-plugins`: tell them so.
+- A `claude plugin disable …` command the user picked in Claude Code applies after `/reload-plugins`: tell them so.
 
 ## 4. Verify and record
 

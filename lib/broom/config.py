@@ -76,7 +76,8 @@ TEST_LIES = ("skipped_test", "broad_test_asserts", "swallowed_error", "suppressi
 NOTED = ("deprecated_api",)
 # What starts a note about a tool nobody asked the user to install: a hook never shows it, a diagnosis does.
 OPTIONAL_NOTE = "optional:"
-PLUGIN_ID = "broom@claude-code-broom"
+PLUGIN_ID = "broom@broom"
+LEGACY_PLUGIN_IDS = ("broom@claude-code-broom",)
 
 
 REPO_FILE = ".broom.json"
@@ -121,9 +122,11 @@ def _user_setting(name: str) -> str:
             return os.environ[key]
     config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"
     try:
-        options = json.loads(config.read_text()).get("pluginConfigs", {}).get(PLUGIN_ID, {}).get("options", {})
-        if options.get(name) is not None:
-            return str(options[name])
+        plugins = json.loads(config.read_text()).get("pluginConfigs", {})
+        for pid in (PLUGIN_ID, *LEGACY_PLUGIN_IDS):
+            val = (plugins.get(pid) or {}).get("options", {}).get(name)
+            if val is not None:
+                return str(val)
     except (OSError, ValueError, AttributeError):
         pass
     cfg_base = os.environ.get("BROOM_CONFIG_HOME") or os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"

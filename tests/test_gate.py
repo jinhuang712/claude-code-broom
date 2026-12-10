@@ -76,7 +76,7 @@ class GateTest(BroomCase):
         r = self.repo({"a.py": "x = 1\n"})
         self.install(r)
         # The marketplace's copy comes first; one from before git's hook is passed over for this install.
-        old = Path(self.env["CLAUDE_CONFIG_DIR"]) / "plugins/marketplaces/claude-code-broom/bin/broom"
+        old = Path(self.env["CLAUDE_CONFIG_DIR"]) / "plugins/marketplaces/broom/bin/broom"
         old.parent.mkdir(parents=True)
         old.write_text("#!/bin/sh\necho 'invalid choice' >&2\nexit 2\n")
         old.chmod(0o755)

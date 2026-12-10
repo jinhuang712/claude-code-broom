@@ -124,7 +124,7 @@ class MeasuredLengthTest(unittest.TestCase):
         self.assertEqual(found, [("a.go", "function_lines", "Sum", 9, 17), ("a.go", "type_lines", "Big", 12, 0)],
                          "the struct's 3 code lines and the method's 9; no linter is asked")
 
-    @unittest.skipUnless(HAS_SG and HAS_OXLINT and shutil.which("node"), "ast-grep, oxlint or node missing")
+    @unittest.skipUnless(HAS_SG and HAS_OXLINT, "ast-grep or oxlint missing")
     def test_a_ts_function_and_a_class_count_their_code_lines(self) -> None:
         body = padded([f"  x += {i};" for i in range(6)], ["  // c", "", "  /* d", "     e */"])
         ts = text("/** Doc. */", "export function long(x: number): number {", *body, "  return x;", "}", "",

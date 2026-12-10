@@ -82,8 +82,8 @@ JSCPD = Need("smells", "jscpd", "duplicate and dead code aren't found", anywhere
 JSCPD_DUPLICATES = Need("smells", "jscpd", "duplicate code isn't found", anywhere=True)
 DEAD = "dead code isn't found"
 SMELLS_GO_RUST = "function length, nesting, complexity, parameters and occurrence smells aren't measured"
-JS_OWN_RULES = ("flag parameters, long classes, module state, commented-out code and missing doc comments "
-                "aren't measured")
+JS_OWN_RULES = ("flag parameters, long classes, module state, commented-out code, missing doc comments and broad "
+                "catches aren't measured")
 JS_NO_OXLINT = "TS/JS smells aren't measured (broom looks for oxlint at the repo root)"
 NO_PYTHON_TYPES = "broom's sweep has none; pyright reports type errors as Claude edits"
 WEB = (
@@ -109,8 +109,8 @@ SPECS: Dict[str, Tuple[Spec, ...]] = {
         Spec(LINT, (Need("lint", "oxlint"), Need("lint", "eslint"), Need("lint", "biome"),
                     Need("lint", "tsgolint", "oxlint's type-aware rules don't run"))),
         Spec(TYPES, (Need("types", "tsc"),), absent="no tsconfig.json, so there is nothing for tsc to check"),
-        Spec(SMELLS, (Need("smells", "oxlint", JS_NO_OXLINT), Need("smells", "node", JS_OWN_RULES)),
-             tool="oxlint, broom's own rules on node", smell=True),
+        Spec(SMELLS, (Need("smells", "oxlint", JS_NO_OXLINT), Need("smells", "ast-grep", JS_OWN_RULES, anywhere=True)),
+             tool="oxlint, ast-grep", smell=True),
         Spec(DUPLICATES, (JSCPD,), tool="jscpd", smell=True),
         Spec(CYCLES, (Need("smells", "oxlint", "import cycles aren't found"),
                       Need("smells", "dependency-cruiser", "cycles between folders aren't found")),

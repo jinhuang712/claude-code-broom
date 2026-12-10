@@ -112,7 +112,7 @@ class SmellLanguageTest(BroomCase):
             with self.subTest(rel):
                 self.assertNotIn(metric, [m for _, m in self.measured(r, rel, tool, text)])
 
-    def test_a_ts_file_loses_only_brooms_own_rules_without_node_or_their_plugin(self) -> None:
+    def test_a_ts_file_loses_only_brooms_own_rules_without_ast_grep(self) -> None:
         if not shutil.which("oxlint"):
             self.skipTest("oxlint missing")
         r = self.repo({"README.md": "x\n"})
@@ -120,15 +120,12 @@ class SmellLanguageTest(BroomCase):
                                 "  return a;\n}\n")
         real_which = shutil.which
 
-        def which_without_node(name: str, *args, **kwargs):
-            return None if name == "node" else real_which(name, *args, **kwargs)
+        def which_without_ast_grep(name: str, *args, **kwargs):
+            return None if name == "ast-grep" else real_which(name, *args, **kwargs)
 
-        cases = (("no node", mock.patch("shutil.which", which_without_node), "node is missing"),
-                 ("no plugin", mock.patch("broom.jsmeasure.BROOM_RULES", r / "nope.mjs"), "Failed to load JS plugin"))
-        for what, patch, note in cases:
-            with self.subTest(what), patch:
-                found, notes = find_smells(r, [r / "a.ts"], "HEAD")
-                metrics = [s.metric for s in found]
-                self.assertIn("unused_params", metrics, "the rest of oxlint still ran")
-                self.assertNotIn("bool_params", metrics)
-                self.assertTrue(any(note in n for n in notes), notes)
+        with mock.patch("shutil.which", which_without_ast_grep):
+            found, notes = find_smells(r, [r / "a.ts"], "HEAD")
+        metrics = [s.metric for s in found]
+        self.assertIn("unused_params", metrics, "the rest of oxlint still ran")
+        self.assertNotIn("bool_params", metrics)
+        self.assertTrue(any("missing:ast-grep" in n for n in notes), notes)

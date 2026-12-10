@@ -302,8 +302,7 @@ class Diagnosis:
         tree = [lang for lang in SYNTAX_LANGS if lang in self.projects]
         if tree:  # what no linter covers, read from a syntax tree (syntax.py)
             self.machine.append((tree[0], "smells", "ast-grep", "ast-grep"))
-        if "js" in self.projects:  # broom's own TS/JS rules are an oxlint plugin, which runs on Node
-            self.machine.append(("js", "smells", "node", "node"))
+        if "js" in self.projects:
             self.items.append(depcruise_item(self.repo, self.db))
 
     def swift(self) -> None:

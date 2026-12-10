@@ -52,10 +52,9 @@
     "probe": ["swiftformat", "--version"],
     "install": [["brew", "brew install swiftformat"], ["mint", "mint install nicklockwood/SwiftFormat"]]
   },
-  "_comment_smells": "Duplicate code for the code smells, in every language they measure: jscpd 5 or later.",
-  "node": {"probe": ["node", "--version"], "install": [["brew", "brew install node"]]},
   "_comment_depcruise": "Cycles between folders in TS/JS. It reads .ts files only with a TypeScript below 7 beside it, so broom keeps a copy of its own with a TypeScript 6 (depcruise.py): the doctor's fix for it is that copy's install command, not this one.",
   "dependency-cruiser": {"probe": ["depcruise", "--version"], "dev": "dependency-cruiser", "install": [["npm", "npm i -g dependency-cruiser"]]},
+  "_comment_smells": "Duplicate code for the code smells, in every language they measure: jscpd 5 or later.",
   "jscpd": {
     "probe": ["jscpd", "--version"],
     "install": [["npm", "npm i -g jscpd"], ["cargo", "cargo install jscpd"]]

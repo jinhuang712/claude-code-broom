@@ -37,7 +37,9 @@ def _data_root() -> Path:
         return app_data / "plugin_data" / PLUGIN_ROOT.name
     if os.environ.get("BROOM_HOST") == "agy" or ".agents" in PLUGIN_ROOT.parts:
         return Path.home() / ".gemini" / "config" / "plugins" / "data" / "broom"
-    return Path.home() / ".claude" / "plugins" / "data" / "broom-claude-code-broom"
+    new = Path.home() / ".claude" / "plugins" / "data" / "broom-broom"
+    legacy = Path.home() / ".claude" / "plugins" / "data" / "broom-claude-code-broom"
+    return legacy if not new.exists() and legacy.exists() else new
 
 
 DATA_ROOT = _data_root()

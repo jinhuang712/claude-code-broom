@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import shutil
 import unittest
+from unittest import mock
 
 from support import HAS_GO, BroomCase, no_depcruise
 
@@ -153,3 +154,25 @@ class RealTreeTest(BroomCase):
         self.assertEqual(sorted(n.split(" before ")[1].split(" measured")[0] for n in notes),
                          ["ast-grep", "golangci-lint", "oxlint"])
         self.assertTrue(find_in_real_tree(r, ["main.go"], SOFT, [], Budget(60)), "a roomy budget still measures")
+
+    @unittest.skipUnless(shutil.which("oxlint"), "oxlint missing")
+    def test_disabled_metrics_skip_real_tree_tools_and_optional_notes(self) -> None:
+        r = self.repo({"a.ts": 'import { b } from "./b";\nexport const a = b;\n',
+                       "b.ts": 'import { a } from "./a";\nexport const b = a;\n'})
+        env = self.fake_path(keep=("oxlint", "node"))
+        with mock.patch.dict("os.environ", {"PATH": env["PATH"]}):
+            notes_off_dep: list = []
+            with no_depcruise():
+                found = find_in_real_tree(r, ["a.ts", "b.ts"], SOFT, notes_off_dep,
+                                          Budget(60, off=("deprecated_api", "folder_cycle")))
+            self.assertEqual(notes_off_dep, [], "deprecated_api off skips tsgolint and NO_TSGOLINT")
+            self.assertTrue(any(f.metric == "import_cycle" for f in found), "import_cycle still runs")
+
+        with mock.patch("broom.realtree.js_found", side_effect=AssertionError("should not run")), \
+                mock.patch("broom.realtree.js_folder_cycles", side_effect=AssertionError("should not run")):
+            notes_all: list = []
+            self.assertEqual(
+                find_in_real_tree(r, ["a.ts", "b.ts"], SOFT, notes_all,
+                                  Budget(60, off=("import_cycle", "deprecated_api", "folder_cycle"))),
+                [],
+            )

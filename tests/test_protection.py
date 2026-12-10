@@ -15,7 +15,7 @@ BARE_HEADER = "With no tool installed, broom still checks:"
 BARE_CHECKS = {"file length", "function and class length", "nested ternaries", "import and folder cycles",
                "skipped tests", "code files with no test by name"}  # in `checks` beside the rows of the blocks
 PY_TOOLS = {"ruff": 'echo "ruff 0.9.0"', "pyright-langserver": "exit 0", "jscpd": 'echo "5.4.0"'}
-TS_TOOLS = {name: f'echo "{name} 1.0.0"' for name in ("oxlint", "oxfmt", "tsc", "node", "jscpd", "tsgolint")}
+TS_TOOLS = {name: f'echo "{name} 1.0.0"' for name in ("oxlint", "oxfmt", "tsc", "ast-grep", "jscpd", "tsgolint")}
 TS_TOOLS.update({"typescript-language-server": "exit 0", "depcruise": 'echo "16.0.0"'})
 
 

@@ -9,7 +9,7 @@ The user ran this command to see what is wrong, not to have it fixed. Change no 
 
 ## 1. Pick the scope
 
-Turn the request (`$ARGUMENTS`, or the conversation) into one of two kinds of scan. With no scope given, scan the
+Turn the user's request or arguments (or the conversation) into one of two kinds of scan. With no scope given, scan the
 whole repo.
 
 An **area** scan lists everything that is there:

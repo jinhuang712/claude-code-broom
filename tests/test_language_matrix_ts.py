@@ -14,7 +14,7 @@ TS_CONFIG = ('{"compilerOptions":{"target":"es2022","module":"nodenext","strict"
 SCAFFOLD = {"package.json": '{"name":"t","private":true,"type":"module"}\n', "tsconfig.json": TS_CONFIG}
 CLONE = repeated("  const value{i} = values[{i}] + offsets[{i}] * scale;", 40)
 OXLINT = ("oxlint",)
-RULES = ("oxlint", "node")  # broom's own rules are oxlint plugins that run on node
+RULES = ("ast-grep",)  # broom's own TS/JS rules read from a syntax tree (jstree.py)
 HELPER = text("export function helper(): number {", "  return 1;", "}")
 CYCLE = {"src/a.ts": "export const a = 1;\n", "src/b.ts": 'import { a } from "./a";\nexport const b = a;\n'}
 LAYERS = {"src/auth/login.ts": "export const v = 1;\n", "src/ui/view.ts": 'import { v } from "../auth/login";\n'

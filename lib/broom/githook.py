@@ -1,6 +1,6 @@
-"""git's own pre-commit hook, for the commits Claude Code's commit hook never sees: a wrapper script's (one that
-commits for you, so the Bash command holds no `git commit`) or a person's. `broom install-hook` adds it; it runs
-`broom hook pre-commit`, which checks the staged files the way the Claude Code hook does.
+"""git's own pre-commit hook, for commits the agent's commit hook never sees: a wrapper script's (one that
+commits for you, so the command holds no `git commit`) or a person's. `broom install-hook` adds it; it runs
+`broom hook pre-commit`, which checks the staged files the way broom's agent commit hook does.
 """
 
 from __future__ import annotations
@@ -13,10 +13,13 @@ from .state import PLUGIN_ROOT
 
 MARK = "Added by `broom install-hook`"
 OWN = f"#!/bin/sh\n# {MARK}"  # how a hook that is broom's own starts: only such a file is ever written over
-MARKETPLACE_BROOM = '"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/claude-code-broom/bin/broom"'
-# Where a hook looks for broom: the marketplace's copy, which Claude Code keeps up to date, else this install, else
+MARKETPLACE_BROOM = '"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/broom/bin/broom"'
+LEGACY_MARKETPLACE_BROOM = '"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/claude-code-broom/bin/broom"'
+AGY_BROOM = '"${HOME}/.gemini/config/plugins/broom/bin/broom"'
+# Where a hook looks for broom: the marketplace's copy (or legacy rename / AGY copy), else this install, else
 # broom from the PATH.
-CANDIDATES = f'{MARKETPLACE_BROOM} "{PLUGIN_ROOT}/bin/broom" "$(command -v broom 2>/dev/null)"'
+CANDIDATES = (f'{MARKETPLACE_BROOM} {LEGACY_MARKETPLACE_BROOM} {AGY_BROOM} '
+              f'"{PLUGIN_ROOT}/bin/broom" "$(command -v broom 2>/dev/null)"')
 RUNS = '[ -n "$broom" ] && [ -x "$broom" ] && "$broom" hook pre-commit --help >/dev/null 2>&1'
 # The one line for another tool's hook. It finds broom as `script` does, stops the commit only when broom finds
 # something, lets the rest of that hook run, and ends in MARK, which is how `installed` knows it is there.
@@ -28,7 +31,7 @@ def script() -> str:
     """The marketplace's copy, which Claude Code keeps up to date, else this install, else broom from the PATH.
     One too old for git's hook (its `hook --help` rejects `pre-commit`) is passed over; with none, the commit goes
     ahead."""
-    return f"""{OWN}: check staged changes the way broom's Claude Code commit hook does, for the commits
+    return f"""{OWN}: check staged changes the way broom's agent commit hook does, for the commits
 # that hook doesn't see: a wrapper script's, a person's.
 for broom in {CANDIDATES}; do
   {RUNS} && exec "$broom" hook pre-commit

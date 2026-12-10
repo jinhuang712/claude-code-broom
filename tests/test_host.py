@@ -212,6 +212,25 @@ class AgyTest(BroomCase):
         out = self.cli(r, "doctor", "--json", env=self.env)
         self.assertEqual(json.loads(out.stdout)["settings"]["format_scope"], {"value": "file", "source": "user"})
 
+    def test_legacy_claude_code_broom_config_and_githook_candidates_remain_supported(self) -> None:
+        from broom import githook
+
+        r = self.ts_repo()
+        legacy_cfg = self.config_dir({"pluginConfigs": {"broom@claude-code-broom": {"options": {"format_scope": "file"}}}})
+        out = json.loads(self.cli(r, "doctor", "--json", env={**self.env, "CLAUDE_CONFIG_DIR": str(legacy_cfg)}).stdout)
+        self.assertEqual(out["settings"]["format_scope"], {"value": "file", "source": "user"})
+
+        both_cfg = self.config_dir({"pluginConfigs": {
+            "broom@broom": {"options": {"format_scope": "function"}},
+            "broom@claude-code-broom": {"options": {"format_scope": "file"}},
+        }})
+        out_both = json.loads(self.cli(r, "doctor", "--json", env={**self.env, "CLAUDE_CONFIG_DIR": str(both_cfg)}).stdout)
+        self.assertEqual(out_both["settings"]["format_scope"], {"value": "function", "source": "user"})
+
+        self.assertIn("marketplaces/broom/bin/broom", githook.CANDIDATES)
+        self.assertIn("marketplaces/claude-code-broom/bin/broom", githook.CANDIDATES)
+        self.assertIn(".gemini/config/plugins/broom/bin/broom", githook.CANDIDATES)
+
 
 if __name__ == "__main__":
     unittest.main()

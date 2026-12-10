@@ -23,8 +23,8 @@ once for every repo.
 Skip this step when `healthy` is true.
 
 Otherwise say in a few lines what you would do: the tools to install (`fix_global`, which can hold
-`broom install-hook` and a `claude plugin disable …` for a plugin that serves the same files) and the configs to
-add (`configure_global`). Then ask one question with AskUserQuestion: set all of it up now (recommended), let me
+`broom install-hook` and, in Claude Code, a `claude plugin disable …` for a plugin that serves the same files) and the configs to
+add (`configure_global`). Then ask the user one question in one call: set all of it up now (recommended), let me
 pick, or not now. Ask nothing else, and no setting.
 
 - **All of it**: run each command from the repo root, one at a time, and stop on a failure. `broom init` never
@@ -34,7 +34,7 @@ pick, or not now. Ask nothing else, and no setting.
 - **Let me pick**: go on as `/broom:setup` does from its step 2.
 - **Not now**: run `broom setup --dismiss`, and go on with the gaps left.
 
-A plugin disabled here applies after `/reload-plugins`: tell the user so.
+A Claude Code plugin disabled here applies after `/reload-plugins`: tell the user so.
 
 ## 3. Read the record
 

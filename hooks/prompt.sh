@@ -8,6 +8,13 @@ here=${0%/*}
 input=$(cat)
 . "$here/maytest.sh"
 json_field "$input" session_id
-data=${CLAUDE_PLUGIN_DATA:-$HOME/.claude/plugins/data/broom-claude-code-broom}
+data=${CLAUDE_PLUGIN_DATA:-}
+if [ -z "$data" ]; then
+  if [ -d "$HOME/.claude/plugins/data/broom-broom" ] || [ ! -d "$HOME/.claude/plugins/data/broom-claude-code-broom" ]; then
+    data="$HOME/.claude/plugins/data/broom-broom"
+  else
+    data="$HOME/.claude/plugins/data/broom-claude-code-broom"
+  fi
+fi
 [ -f "$data/sessions/$value/answer-due.jsonl" ] || exit 0
 printf '%s' "$input" | exec "$here/../bin/broom" hook answer
