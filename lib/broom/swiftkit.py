@@ -18,6 +18,7 @@ import json
 import itertools
 import os
 import shutil
+import threading
 from dataclasses import dataclass, field
 from functools import lru_cache
 from pathlib import Path
@@ -63,10 +64,12 @@ def bind(lib: ctypes.CDLL) -> ctypes.CDLL:
     return lib
 
 
+_LIB_LOCK = threading.Lock()
+
+
 @lru_cache(maxsize=None)
-def library() -> Optional[ctypes.CDLL]:
-    """sourcekitd, loaded and initialized once: the client of SourceKit's service on macOS, else the library that
-    serves requests in this process; None when the toolchain has neither or it won't load."""
+def _load_library() -> Optional[ctypes.CDLL]:
+    """Load and initialize sourcekitd once (caller holds `_LIB_LOCK`)."""
     lib = toolchain_lib()
     if lib is None:
         return None
@@ -77,6 +80,13 @@ def library() -> Optional[ctypes.CDLL]:
             except (OSError, AttributeError):
                 return None
     return None
+
+
+def library() -> Optional[ctypes.CDLL]:
+    """sourcekitd, loaded and initialized once: the client of SourceKit's service on macOS, else the library that
+    serves requests in this process; None when the toolchain has neither or it won't load."""
+    with _LIB_LOCK:
+        return _load_library()
 
 
 def request(kit: ctypes.CDLL, fields: dict) -> Optional[dict]:
@@ -175,7 +185,7 @@ def parses(text: str) -> Optional[bool]:
     kit = library()
     if kit is None:
         return None
-    name = f"broom-{id(text)}.swift"
+    name = f"broom-{threading.get_ident()}-{id(text)}.swift"
     answer = request(kit, {"key.request": "source.request.editor.open", "key.name": name, "key.sourcetext": text,
                            "key.enablesyntaxmap": 0, "key.enablesubstructure": 0, "key.syntactic_only": 1,
                            "key.enablediagnostics": 1})
@@ -190,7 +200,7 @@ def open_text(text: str) -> Optional[SwiftFile]:
     kit = library()
     if kit is None:
         return None
-    name = f"broom-{id(text)}.swift"
+    name = f"broom-{threading.get_ident()}-{id(text)}.swift"
     answer = request(kit, {"key.request": "source.request.editor.open", "key.name": name, "key.sourcetext": text,
                            "key.enablesyntaxmap": 1, "key.enablesubstructure": 1, "key.syntactic_only": 1})
     request(kit, {"key.request": "source.request.editor.close", "key.name": name})

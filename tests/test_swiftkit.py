@@ -3,8 +3,14 @@ string that holds `//` none of them."""
 
 from __future__ import annotations
 
+import threading
+import time
+from concurrent.futures import ThreadPoolExecutor
+from unittest import mock
+
 from support import BroomCase
 
+from broom import swiftkit
 from broom.swiftkit import SwiftFile, comments, library, open_text
 
 
@@ -32,3 +38,37 @@ class SwiftKitTest(SourceKitCase):
                       "/* block", "   still */")
         self.assertEqual([(c.line, c.end, len(c.texts), c.slashes, c.alone) for c in comments(f)],
                          [(1, 2, 2, True, True), (3, 3, 1, True, False), (4, 4, 1, True, True), (7, 8, 1, False, True)])
+
+
+class SwiftKitInitTest(BroomCase):
+    """Concurrent initialization of sourcekitd must serialize and initialize once."""
+
+    def test_library_initializes_sourcekitd_once_across_threads(self) -> None:
+        swiftkit._load_library.cache_clear()
+        self.addCleanup(swiftkit._load_library.cache_clear)
+
+        fw = self.tmp / "sourcekitd.framework" / "sourcekitd"
+        fw.parent.mkdir(parents=True)
+        fw.write_text("")
+
+        sentinel = object()
+        barrier = threading.Barrier(4)
+
+        def slow_bind(lib: object) -> object:
+            time.sleep(0.05)
+            return lib
+
+        with (
+            mock.patch.object(swiftkit, "toolchain_lib", return_value=self.tmp),
+            mock.patch.object(swiftkit.ctypes, "CDLL", return_value=sentinel),
+            mock.patch.object(swiftkit, "bind", side_effect=slow_bind) as bind_mock,
+            ThreadPoolExecutor(max_workers=4) as pool,
+        ):
+            def call() -> object:
+                barrier.wait()
+                return swiftkit.library()
+
+            results = [fut.result() for fut in [pool.submit(call) for _ in range(4)]]
+
+        self.assertTrue(all(r is sentinel for r in results))
+        self.assertEqual(bind_mock.call_count, 1)
