@@ -16,10 +16,10 @@ import os
 from pathlib import Path
 from typing import List, Optional
 
-from . import asked, ledger
+from . import asked, host, ledger
 from .config import REPO_FILE, excluded, setting
 from .gitutil import git_changed_files, git_root, ignored
-from .state import emit, prune_sessions, read_lines
+from .state import prune_sessions, read_lines
 from .toolchain import lang_of
 from .turns import changed_since_snapshot, note_config, paused, snapshot, tree, turn_dir, waiting
 
@@ -43,9 +43,9 @@ def finish(d: Path, root: Optional[Path], tail: str = "", *, now: Optional[dict]
     summary = ledger.through_line(d)
     end_turn(d, root, now)
     if lead:
-        emit({"systemMessage": "; ".join(part for part in (lead, summary, tail) if part)})
+        host.emit_stop_summary("; ".join(part for part in (lead, summary, tail) if part), d)
     elif summary or tail:
-        emit({"systemMessage": f"{summary}; {tail}" if summary and tail else summary or f"broom: {tail}"})
+        host.emit_stop_summary(f"{summary}; {tail}" if summary and tail else summary or f"broom: {tail}", d)
 
 
 def turn_files(d: Path, since: List[Path]) -> List[Path]:
@@ -63,6 +63,8 @@ def turn_files(d: Path, since: List[Path]) -> List[Path]:
 
 def hook_stop(data: dict) -> None:
     """The turn's end, or with an agent_id a subagent's (SubagentStop), whose block goes to the subagent."""
+    if host.is_agy() and data.get("terminationReason") and data.get("terminationReason") != "NO_TOOL_CALL":
+        return
     cwd = Path(data.get("cwd") or os.getcwd()).resolve()
     if setting("check_on", cwd) != "stop" or data.get("permission_mode") == "plan":
         return
@@ -107,3 +109,28 @@ def note_prompt(d: Path, cwd: Path) -> None:
     ledger.forget_through(d)  # what the turn before let through or waived was never shown: no stop hook ended it
     if root and setting("check_on", cwd) == "stop":
         snapshot(d, root)
+
+
+def hook_pre_invocation(data: dict) -> None:
+    """AGY PreInvocation: drain pending notices and on invocation 0 snapshot the tree and inject asked-due context."""
+    d = turn_dir(data)
+    cwd = Path(data.get("cwd") or os.getcwd()).resolve()
+    steps = host.drain_notices(d)
+    if int(data.get("invocationNum") or 0) == 0:
+        note_prompt(d, cwd)
+        if (d / asked.DUE).exists() or (d / asked.TOLD).exists():
+            from . import comeback
+
+            msg = comeback.answer_notice(data) if (d / asked.DUE).exists() else None
+            if msg:
+                steps.append({"text": msg})
+            if (d / asked.TOLD).exists() or (d / asked.DUE).exists():
+                host.spawn_detached("recheck-answered", data)
+    host.emit_steps(steps)
+
+
+def hook_recheck_answered(data: dict) -> None:
+    """AGY detached recheck of findings put to the user; queues fixed notices for the next PreInvocation."""
+    from . import comeback
+
+    comeback.recheck_answered(turn_dir(data), queue=True)

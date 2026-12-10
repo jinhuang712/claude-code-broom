@@ -36,8 +36,8 @@ def place(entry: dict, repo: Path) -> str:
 def turn_of(prior: dict) -> Optional[Path]:
     """The directory of the turn a question about the last-blocked record `prior` belongs to: the turn it was blocked in.
     A block of git's own pre-commit hook belongs to no turn, so the question goes to the session `broom` runs in
-    (CLAUDE_CODE_SESSION_ID), when it is told which."""
-    session = os.environ.get("CLAUDE_CODE_SESSION_ID")
+    (CLAUDE_CODE_SESSION_ID or ANTIGRAVITY_CONVERSATION_ID), when it is told which."""
+    session = os.environ.get("CLAUDE_CODE_SESSION_ID") or os.environ.get("ANTIGRAVITY_CONVERSATION_ID")
     if prior.get("where") == "pre-commit" and session:
         return session_dir(session)
     return Path(prior["turn"]) if prior.get("turn") else None

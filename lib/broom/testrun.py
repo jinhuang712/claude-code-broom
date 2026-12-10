@@ -109,6 +109,14 @@ def hook_failed(data: dict) -> None:
         note_run(data, command, exit=(error[0] if error else "failed")[:MAX_ERROR])
 
 
+def hook_post_bash(data: dict) -> None:
+    """AGY PostToolUse on run_command: route failed runs (error present) to hook_failed, else hook_ran."""
+    if data.get("error"):
+        hook_failed(data)
+    else:
+        hook_ran(data)
+
+
 # ---------------------------------------------------------------- at a turn's end
 
 

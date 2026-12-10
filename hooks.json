@@ -1,0 +1,59 @@
+{
+  "broom": {
+    "SessionStart": [
+      {
+        "type": "command",
+        "command": "./hooks/agy/session.sh",
+        "timeout": 30
+      }
+    ],
+    "PreInvocation": [
+      {
+        "type": "command",
+        "command": "./hooks/agy/pre_invocation.sh",
+        "timeout": 30
+      }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/agy/pre_command.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "edit_file|write_file|replace_file_content|multi_replace_file_content|write_to_file|mcp__.*serena.*__(replace_symbol_body|insert_after_symbol|insert_before_symbol|replace_content|create_text_file|rename_symbol|replace_in_files|safe_delete_symbol)",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/agy/post_edit.sh",
+            "timeout": 30
+          }
+        ]
+      },
+      {
+        "matcher": "run_command",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "./hooks/agy/post_command.sh",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "type": "command",
+        "command": "./hooks/agy/stop.sh",
+        "timeout": 30
+      }
+    ]
+  }
+}

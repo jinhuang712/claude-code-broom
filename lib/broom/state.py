@@ -15,13 +15,32 @@ import threading
 import time
 from contextlib import contextmanager
 from pathlib import Path
-from typing import Callable, Iterator, List
+from typing import Callable, Iterator, List, Optional
 
 # Resolved from this file, not CLAUDE_PLUGIN_ROOT: that variable is set for hooks but not for `broom` run from Bash.
 PLUGIN_ROOT = Path(__file__).resolve().parents[2]
-# Hooks get CLAUDE_PLUGIN_DATA; the fallback is the same directory Claude Code assigns broom@claude-code-broom,
-# so `broom` run from Bash shares state (the known-issue list) with the hooks.
-DATA_ROOT = Path(os.environ.get("CLAUDE_PLUGIN_DATA") or Path.home() / ".claude" / "plugins" / "data" / "broom-claude-code-broom")
+def _data_root() -> Path:
+    """Resolve broom's data root across Claude Code, AGY hooks, and CLI runs."""
+    if os.environ.get("CLAUDE_PLUGIN_DATA"):
+        return Path(os.environ["CLAUDE_PLUGIN_DATA"])
+    if os.environ.get("BROOM_DATA_DIR"):
+        return Path(os.environ["BROOM_DATA_DIR"])
+    env_root = os.environ.get("PLUGIN_ROOT")
+    if env_root and os.environ.get("PLUGIN_DATA"):
+        try:
+            if Path(env_root).resolve() == PLUGIN_ROOT:
+                return Path(os.environ["PLUGIN_DATA"])
+        except OSError:
+            pass
+    if ".gemini" in PLUGIN_ROOT.parts:
+        app_data = Path(os.environ.get("ANTIGRAVITY_APP_DATA_DIR") or Path.home() / ".gemini" / "antigravity")
+        return app_data / "plugin_data" / PLUGIN_ROOT.name
+    if os.environ.get("BROOM_HOST") == "agy" or ".agents" in PLUGIN_ROOT.parts:
+        return Path.home() / ".gemini" / "config" / "plugins" / "data" / "broom"
+    return Path.home() / ".claude" / "plugins" / "data" / "broom-claude-code-broom"
+
+
+DATA_ROOT = _data_root()
 DEFAULTS = PLUGIN_ROOT / "defaults"
 
 KEEP_SESSIONS = 50  # the session folders kept, the last touched first; older ones go
@@ -29,9 +48,24 @@ KEEP_SESSIONS = 50  # the session folders kept, the last touched first; older on
 HOOK_INPUT_SECONDS = 10  # how long a hook waits for what Claude Code sends it, whether or not it closes its end
 
 
+def _env_hook_input() -> Optional[dict]:
+    """Parse `BROOM_HOOK_INPUT` when passed by a detached hook launcher, or None if unset."""
+    raw = os.environ.get("BROOM_HOOK_INPUT")
+    if raw is None:
+        return None
+    try:
+        data = json.loads(raw)
+        return data if isinstance(data, dict) else {}
+    except ValueError:
+        return {}
+
+
 def read_hook_input(wait: float = HOOK_INPUT_SECONDS) -> dict:
-    """The JSON object Claude Code sends a hook. It is read until it parses, not until the end of the input: a harness
-    that doesn't close the pipe would otherwise keep the hook waiting until Claude Code gave up on it."""
+    """The JSON object the host sends a hook. It is read until it parses, not until the end of the input: a harness
+    that doesn't close the pipe would otherwise keep the hook waiting until the host gave up on it."""
+    preset = _env_hook_input()
+    if preset is not None:
+        return preset
     try:
         fd = sys.stdin.fileno()
     except (ValueError, OSError):  # not a real file: the launcher read the input already, and put it back

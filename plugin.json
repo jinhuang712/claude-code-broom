@@ -1,0 +1,18 @@
+{
+  "name": "broom",
+  "displayName": "broom",
+  "version": "0.32.7",
+  "description": "A gate and a ruler for the coding agent: holds changes to the project's formatter, linter and type checker, measures code smells and rot, and gives a repo's numbers for a refactor.",
+  "logo": "assets/broom-black.png",
+  "author": {
+    "name": "Jin Huang",
+    "url": "https://github.com/jinhuang712"
+  },
+  "homepage": "https://github.com/jinhuang712/claude-code-broom",
+  "repository": "https://github.com/jinhuang712/claude-code-broom",
+  "suggestedPrompts": [
+    "Check what tools and configs this repo is missing with broom doctor and set them up",
+    "Scan this repo or my recent changes with broom without modifying files",
+    "Show broom's status, fix rate, and known issues in this repository"
+  ]
+}

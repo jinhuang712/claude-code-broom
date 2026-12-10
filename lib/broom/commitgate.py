@@ -18,7 +18,7 @@ import time
 from pathlib import Path
 from typing import Dict, Iterable, List, NamedTuple, Optional, Tuple
 
-from . import ledger, waivers
+from . import host, ledger, waivers
 from .checks import run_checks
 from .comeback import settle_covered
 from .findings import Issue
@@ -34,7 +34,7 @@ from .gitutil import ChangedLines, git, git_root
 from .passed import record, staged_blobs, unpassed, worktree_blobs
 from .seldom import seldom_lines
 from .smells import Smell, gate_smells, nits_text
-from .state import DATA_ROOT, emit, keep_newest, session_dir, warn
+from .state import DATA_ROOT, keep_newest, session_dir, warn
 from .toolchain import lang_of
 
 
@@ -261,17 +261,14 @@ def format_commit(plan: CommitPlan) -> List[str]:
     return context
 
 
-def answer(denials: List[str], context: List[str]) -> None:
+def answer(denials: List[str], context: List[str], sd: Optional[Path] = None) -> None:
     """Emit the PreToolUse answer: a deny with its reasons, else the context as a note; nothing if neither."""
-    out: dict = {"hookEventName": "PreToolUse"}
     if denials:
-        out["permissionDecision"] = "deny"
-        out["permissionDecisionReason"] = "\n\n".join(denials + context)
+        host.emit_pre_tool_deny("\n\n".join(denials + context))
     elif context:
         # A note carries lines of its own (how to fix): they go on separate lines, not run on after a semicolon.
-        out["additionalContext"] = ("\n" if any("\n" in c for c in context) else "; ").join(context)
-    if len(out) > 1:
-        emit({"hookSpecificOutput": out})
+        sep = "\n" if any("\n" in c for c in context) else "; "
+        host.emit_context("PreToolUse", sep.join(context), sd)
 
 
 def hook_commit(data: dict) -> bool:
@@ -296,5 +293,5 @@ def hook_commit(data: dict) -> bool:
         context += more
         denials += [denial] if denial else []
     save_commits(state, {plan.repo for plan in plans})
-    answer(denials, context)
+    answer(denials, context, sd)
     return bool(denials)

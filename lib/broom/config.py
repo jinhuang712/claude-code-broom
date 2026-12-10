@@ -114,24 +114,35 @@ def setting(name: str, start: Optional[Path] = None) -> str:
     return setting_source(name, start)[0]
 
 
+def _user_setting(name: str) -> str:
+    """Read a user-level setting from env vars, Claude Code settings, or ~/.config/broom/config.json."""
+    for key in (f"CLAUDE_PLUGIN_OPTION_{name.upper()}", f"BROOM_{name.upper()}"):
+        if os.environ.get(key) is not None:
+            return os.environ[key]
+    config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"
+    try:
+        options = json.loads(config.read_text()).get("pluginConfigs", {}).get(PLUGIN_ID, {}).get("options", {})
+        if options.get(name) is not None:
+            return str(options[name])
+    except (OSError, ValueError, AttributeError):
+        pass
+    cfg_base = os.environ.get("BROOM_CONFIG_HOME") or os.environ.get("XDG_CONFIG_HOME") or Path.home() / ".config"
+    broom_cfg = Path(cfg_base) / "broom" / "config.json"
+    try:
+        val = json.loads(broom_cfg.read_text()).get(name)
+        return str(val) if val is not None else ""
+    except (OSError, ValueError, AttributeError):
+        return ""
+
+
 def setting_source(name: str, start: Optional[Path] = None) -> Tuple[str, str]:
     """A setting and where it came from (`repo`, `user` or `default`): the repo's .broom.json first (like IDE
-    project settings over IDE defaults), then the plugin's userConfig. Claude Code exports userConfig to hooks as
-    CLAUDE_PLUGIN_OPTION_<NAME> but not to commands run through Bash, so `broom` there reads it where Claude Code
-    stores it, in the user settings file."""
+    project settings over IDE defaults), then user config (env, Claude Code settings, or ~/.config/broom/config.json)."""
     default, allowed = SETTINGS[name]
     repo_value = str(repo_config(start).get(name, "")).strip().lower()
     if repo_value in allowed:
         return repo_value, "repo"
-    value = os.environ.get(f"CLAUDE_PLUGIN_OPTION_{name.upper()}")
-    if value is None:
-        config = Path(os.environ.get("CLAUDE_CONFIG_DIR") or Path.home() / ".claude") / "settings.json"
-        try:
-            options = json.loads(config.read_text()).get("pluginConfigs", {}).get(PLUGIN_ID, {}).get("options", {})
-            value = str(options.get(name, ""))
-        except (OSError, ValueError, AttributeError):
-            value = ""
-    value = value.strip().lower()
+    value = _user_setting(name).strip().lower()
     return (value, "user") if value in allowed else (default, "default")
 
 def excluded(path: Path) -> bool:

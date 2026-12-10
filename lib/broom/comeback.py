@@ -24,10 +24,9 @@ import shlex
 from pathlib import Path
 from typing import Dict, Iterable, List, Optional, Set, Tuple
 
-from . import asked, ledger
+from . import asked, host, ledger
 from .config import NIT, TESTS_TOOL, excluded, setting
 from .gitutil import CLOCK, git_root, main_worktree
-from .state import emit
 from .toolchain import lang_of
 
 SHOWN = 5  # the findings a message names before "and N more"
@@ -223,10 +222,8 @@ def answer_text(rows: List[dict], cwd: Path) -> str:
             f"user agreed to leave {'it' if n == 1 else 'them'}, run {accept_command(rows, cwd)}.")
 
 
-def hook_answer(data: dict) -> None:
-    """The synchronous prompt hook, run only while a question waits (hooks/prompt.sh): tell Claude, in the turn that
-    holds the user's answer, the findings it asked about that are still open, from the record; and leave them to the
-    async prompt hook to check again."""
+def answer_notice(data: dict) -> Optional[str]:
+    """Consume `answer-due` for the session, moving open rows to `answer-told`, and return the prompt notice."""
     from .turns import turn_dir
 
     d = asked.session_of(turn_dir(data))
@@ -238,12 +235,22 @@ def hook_answer(data: dict) -> None:
             (d / asked.DUE).unlink()
     except OSError:
         pass
-    if rows:
-        cwd = Path(data.get("cwd") or ".").resolve()
-        emit({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": answer_text(rows, cwd)}})
+    if not rows:
+        return None
+    cwd = Path(data.get("cwd") or ".").resolve()
+    return answer_text(rows, cwd)
 
 
-def recheck_answered(d: Path) -> None:
+def hook_answer(data: dict) -> None:
+    """The synchronous prompt hook, run only while a question waits (hooks/prompt.sh): tell Claude, in the turn that
+    holds the user's answer, the findings it asked about that are still open, from the record; and leave them to the
+    async prompt hook to check again."""
+    msg = answer_notice(data)
+    if msg:
+        host.emit_context("UserPromptSubmit", msg)
+
+
+def recheck_answered(d: Path, *, queue: bool = False) -> None:
     """The async prompt hook's part: check again the files of the findings the prompt told (or is about to), record
     what is gone as fixed, and tell Claude so on its next turn."""
     rows = due(d, asked.TOLD) or due(d, asked.DUE)
@@ -260,8 +267,11 @@ def recheck_answered(d: Path) -> None:
     except OSError:
         pass
     if gone:
-        emit({"hookSpecificOutput": {"hookEventName": "UserPromptSubmit", "additionalContext": (
-            f"broom: {len(gone)} of the findings you asked the user about {'is' if len(gone) == 1 else 'are'} gone "
-            f"now, recorded as fixed or no longer checked: {named([place(r) for r in gone])}. Nothing to do for "
-            f"{'it' if len(gone) == 1 else 'them'}.")}})
+        text = (f"broom: {len(gone)} of the findings you asked the user about {'is' if len(gone) == 1 else 'are'} gone "
+                f"now, recorded as fixed or no longer checked: {named([place(r) for r in gone])}. Nothing to do for "
+                f"{'it' if len(gone) == 1 else 'them'}.")
+        if queue:
+            host.queue_notice(d, text)
+        else:
+            host.emit_context("UserPromptSubmit", text, d)
 

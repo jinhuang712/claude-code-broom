@@ -14,9 +14,10 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Dict, List, Optional
 
+from . import host
 from .config import setting
 from .gitutil import ChangedLines, git_root
-from .state import emit, load_json, update_json
+from .state import load_json, update_json
 from .toolchain import boundary, js_linters, lang_of, py_root, swift_linter
 
 if TYPE_CHECKING:  # only the annotations name them: an edit with nothing to lint loads no dataclasses
@@ -129,4 +130,4 @@ def after_edit(path: Path, sd: Path, *, format_it: bool, check_it: bool) -> None
         changed.forget(path)  # the formatter moved lines: what differs from HEAD is asked again, for this file
     text = light_check(path, sd, changed) if check_it else None
     if text:
-        emit({"hookSpecificOutput": {"hookEventName": "PostToolUse", "additionalContext": text}})
+        host.emit_context("PostToolUse", text, sd)

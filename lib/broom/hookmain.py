@@ -8,15 +8,15 @@ from __future__ import annotations
 
 import os
 import threading
-from typing import Callable, List
+from typing import Callable, List, Optional
 
-from . import ledger
+from . import host, ledger
 from .gitutil import CLOCK, HOOK_SECONDS
 from .hooktrace import watch
 from .state import read_hook_input, warn
 
 EVENTS = ("commit", "pre-commit", "edit", "prompt", "answer", "stop", "subagent-stop", "session", "session-scan",
-          "test-ran", "test-failed")
+          "test-ran", "test-failed", "post-command", "pre-invocation", "recheck-answered")
 
 
 def give_up_after(seconds: float, event: str) -> None:
@@ -31,26 +31,32 @@ def give_up_after(seconds: float, event: str) -> None:
     timer.start()
 
 
-def handler(event: str) -> Callable[[dict], None]:
-    """What handles `event`, one of EVENTS but pre-commit, from the module that holds it."""
+def _turn_handler(event: str) -> Optional[Callable[[dict], None]]:
+    """Return the handler for turn, prompt, and edit lifecycle events, or None."""
     if event == "edit":
         from .edithook import hook_edit
         return hook_edit
     if event in ("stop", "subagent-stop", "prompt"):
         from .turnhooks import hook_prompt, hook_stop
         return hook_prompt if event == "prompt" else hook_stop
-    if event == "commit":  # PreToolUse on Bash: it notes a test run, and checks a commit when the command may hold one
-        from .testrun import hook_pre_bash
-        return hook_pre_bash
-    if event == "answer":  # UserPromptSubmit, synchronous, only while a question waits (hooks/prompt.sh)
+    if event in ("pre-invocation", "recheck-answered"):
+        from .turnhooks import hook_pre_invocation, hook_recheck_answered
+        return hook_pre_invocation if event == "pre-invocation" else hook_recheck_answered
+    return None
+
+
+def handler(event: str) -> Callable[[dict], None]:
+    """What handles `event`, one of EVENTS but pre-commit, from the module that holds it."""
+    found = _turn_handler(event)
+    if found is not None:
+        return found
+    if event in ("commit", "post-command", "test-ran", "test-failed"):
+        from .testrun import hook_failed, hook_post_bash, hook_pre_bash, hook_ran
+        return {"commit": hook_pre_bash, "post-command": hook_post_bash,
+                "test-ran": hook_ran, "test-failed": hook_failed}[event]
+    if event == "answer":
         from .comeback import hook_answer
         return hook_answer
-    if event == "test-ran":  # PostToolUse on Bash
-        from .testrun import hook_ran
-        return hook_ran
-    if event == "test-failed":  # PostToolUseFailure on Bash
-        from .testrun import hook_failed
-        return hook_failed
     from .sessionhooks import hook_session, hook_session_scan
     return hook_session if event == "session" else hook_session_scan
 
@@ -76,7 +82,9 @@ def run_hook(event: str) -> int:
     ledger.begin(event)
     if event == "pre-commit":
         return pre_commit()
-    data = read_hook_input()
+    raw = read_hook_input()
+    host.set_host(host.detect_host(raw))
+    data = host.normalize(raw)
     try:
         handler(event)(data)
     except Exception as e:  # noqa: BLE001 - a broken check must never trap Claude or block its edits

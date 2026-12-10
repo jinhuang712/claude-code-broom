@@ -19,8 +19,15 @@ may_test() {
   # the command runs to the first quote that ends a field: a quote inside it is escaped, so `","` never occurs in it
   cmd=${1#*\"command\":\"}
   [ "$cmd" = "$1" ] && cmd=${1#*\"command\": \"}
+  if [ "$cmd" = "$1" ]; then
+    cmd=${1#*\"CommandLine\":\"}
+    [ "$cmd" = "$1" ] && cmd=${1#*\"CommandLine\": \"}
+  fi
+  [ "$cmd" = "$1" ] && cmd=""
   cmd=${cmd%%\",\"*}
   cmd=${cmd%%\", \"*}
+  cmd=${cmd%%\"\}*}
+  cmd=${cmd%%\" \}*}
   case $cmd in
     *test* | *tox* | *nox* | *jest* | *mocha*) return 0 ;;
   esac

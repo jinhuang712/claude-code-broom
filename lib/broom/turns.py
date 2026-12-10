@@ -131,8 +131,9 @@ def paused(data: dict, d: Path) -> bool:
     """Whether this turn ended while background work runs that no earlier turn's end waited for, so the gate waits.
     Work already waited for once, still running, is not waited for again: this turn's end is checked, which ends the
     wait."""
-    live = [task_id(t) for t in data.get("background_tasks") or []
-            if isinstance(t, dict) and str(t.get("status", "")).lower() not in FINISHED]
+    tasks = [task_id(t) for t in data.get("background_tasks") or []
+             if isinstance(t, dict) and str(t.get("status", "")).lower() not in FINISHED]
+    live = ["agy-bg"] if not tasks and data.get("fullyIdle") is False else tasks
     waited = set(load_json(d / WAITED, {}).get("ids") or []) if live else set()
     new = [i for i in live if i not in waited]
     if live:

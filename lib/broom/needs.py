@@ -343,6 +343,10 @@ class Diagnosis:
 
     def plugins(self) -> None:
         """Report each enabled plugin whose language server competes with broom's, whatever languages this repo has."""
+        from . import host
+
+        if host.is_agy() or os.environ.get("ANTIGRAVITY_AGENT"):
+            return
         for key, lang in competing(settings_files(self.repo), self.repo):
             self.items.append(Item(lang, "plugin", key, "conflict", "",
                                    f"also starts a {LANG_NAMES[lang]} language server; only the first one "

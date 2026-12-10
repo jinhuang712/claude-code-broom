@@ -13,7 +13,7 @@ from __future__ import annotations
 from pathlib import Path
 from typing import Dict, Iterable, List, NamedTuple, Optional
 
-from . import asked, ledger
+from . import asked, host, ledger
 from .comeback import settle_covered
 from .commitgate import checked, collapsed_line, collapsed_text, entries_of, issues_by_repo, way_out
 from .findings import Issue
@@ -23,7 +23,7 @@ from .gate import (
 )
 from .seldom import seldom_lines
 from .smells import Smell
-from .state import append_line, emit, load_json, read_lines, save_json
+from .state import append_line, load_json, read_lines, save_json
 from .testrun import accepted_here, findings as test_findings
 from .turnhooks import finish
 from .turns import turn_base
@@ -128,7 +128,7 @@ def block_turn(d: Path, blocking: List[Issue], progress: dict, reason: str, wait
     ledger.blocked(found)
     save_json(d / "gate.json", {**progress, "blocked": found, "places": places(blocking)})
     note_turn_block(d, issues_by_repo(blocking), waiting)
-    emit({"decision": "block", "reason": reason})
+    host.emit_stop_block(reason)
 
 
 class Turn(NamedTuple):

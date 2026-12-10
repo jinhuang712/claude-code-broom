@@ -13,14 +13,14 @@ import os
 from pathlib import Path
 from typing import List, Optional
 
-from . import repodata
+from . import host, repodata
 from .card import limits_card
 from .checkup import check_up_time
 from .config import setting
 from .doctor import describe, diagnose_cached, new_gaps
 from .gitutil import git_root
 from .hotspots import cached_summary, session_note, summary
-from .state import append_line, emit, read_lines, session_dir
+from .state import append_line, read_lines, session_dir
 
 
 def hook_session(data: dict) -> None:
@@ -37,10 +37,11 @@ def hook_session(data: dict) -> None:
     notes = [n for n in (limits_card(repo, diagnosis), setup_note(repo, diagnosis), smells, repodata.note(repo)) if n]
     if smells:
         append_line(sd / "smells-noted.txt", str(repo))
-    if not notes:
-        return
-    append_line(sd / "nudged.txt", str(repo))
-    emit({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n\n".join(notes)}})
+    if notes:
+        append_line(sd / "nudged.txt", str(repo))
+        host.emit_context("SessionStart", "\n\n".join(notes), sd)
+    if host.is_agy():
+        host.spawn_detached("session-scan", data)
 
 
 def scan_note(repo: Path, sd: Path, data: Optional[dict]) -> Optional[str]:
@@ -64,7 +65,11 @@ def hook_session_scan(data: dict) -> None:
 
     told = [n for n in (*notes, open_note(repo)) if n]
     if told:
-        emit({"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": "\n\n".join(told)}})
+        text = "\n\n".join(told)
+        if host.is_agy():
+            host.queue_notice(session_dir(data.get("session_id") or "cli"), text)
+        else:
+            host.emit_context("SessionStart", text)
 
 
 def smell_notes(repo: Path, data: dict) -> List[Optional[str]]:
