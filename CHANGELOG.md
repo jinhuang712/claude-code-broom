@@ -2,7 +2,7 @@
 
 ---
 
-## Unreleased
+## 0.33.0 — 2026-12-10
 
 ---
 
@@ -18,6 +18,13 @@
 - Renamed the project and marketplace from `claude-code-broom` to `broom`: before: `claude plugin marketplace add jinhuang712/claude-code-broom && claude plugin install broom@claude-code-broom`; after: `claude plugin marketplace add jinhuang712/broom && claude plugin install broom@broom`. Existing `broom@claude-code-broom` user settings and plugin data directories still load as fallbacks.
 - Moved TS/JS's six own smell rules (`type_lines`, `bool_params`, `globals`, `commented_code`, `missing_docs` and `broad_catch`) from oxlint's alpha JS plugin onto `ast-grep`, removing the Node requirement and adding TypeScript and JSX syntax parsing for commented-out code.
 - Commit checks now run linters/type-checkers and smell scans in parallel, and real-tree smell tools skip metrics disabled in `smells_off` (skipping `tsgolint` when `deprecated_api` is off).
+
+---
+
+### Fixed
+
+- Serialized `sourcekitd` initialization in Swift smell scanning so concurrent threads no longer call `sourcekitd_initialize()` twice and abort with `SIGABRT` (`SOURCEKITD FATAL ERROR: Service is invalid`), and gave each thread its own SourceKit editor document name.
+- Git's pre-commit hook candidate path for Antigravity now honors `GEMINI_CONFIG_DIR` (falling back to `$HOME/.gemini/config`), keeping test runs isolated when broom is installed in Antigravity.
 
 ---
 

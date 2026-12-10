@@ -16,8 +16,9 @@ ROOT = Path(__file__).resolve().parents[1]
 class VersionTests(unittest.TestCase):
     def test_the_manifest_the_marketplace_and_the_library_state_one_version(self) -> None:
         plugin = json.loads((ROOT / ".claude-plugin" / "plugin.json").read_text())["version"]
+        agy = json.loads((ROOT / "plugin.json").read_text())["version"]
         market = json.loads((ROOT / ".claude-plugin" / "marketplace.json").read_text())["metadata"]["version"]
-        self.assertEqual((market, __version__), (plugin, plugin))
+        self.assertEqual((agy, market, __version__), (plugin, plugin, plugin))
 
 
 if __name__ == "__main__":
