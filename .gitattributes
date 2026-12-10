@@ -1,0 +1,29 @@
+*.pmo binary merge=pmo diff=pmo
+# pmo: generated docs, do not edit this block
+AGENTS.md merge=pmo-doc
+DESIGNS.md merge=pmo-doc
+README.md merge=pmo-doc
+docs/CLI.md merge=pmo-doc
+docs/CONTRIBUTING.md merge=pmo-doc
+docs/GLOSSARY.md merge=pmo-doc
+docs/INSTALL.md merge=pmo-doc
+docs/PHILOSOPHY.md merge=pmo-doc
+docs/PROPOSAL.md merge=pmo-doc
+docs/README.zh-CN.md merge=pmo-doc
+docs/specs/ARCHITECTURE.md merge=pmo-doc
+docs/specs/checkup.md merge=pmo-doc
+docs/specs/cleanup.md merge=pmo-doc
+docs/specs/commit-check.md merge=pmo-doc
+docs/specs/diagnosis.md merge=pmo-doc
+docs/specs/edit-check.md merge=pmo-doc
+docs/specs/format-scopes.md merge=pmo-doc
+docs/specs/hook-limits.md merge=pmo-doc
+docs/specs/language-servers.md merge=pmo-doc
+docs/specs/record.md merge=pmo-doc
+docs/specs/settings.md merge=pmo-doc
+docs/specs/setup.md merge=pmo-doc
+docs/specs/smells.md merge=pmo-doc
+docs/specs/stats.md merge=pmo-doc
+docs/specs/turn-end.md merge=pmo-doc
+docs/specs/what-counts.md merge=pmo-doc
+# pmo: end
