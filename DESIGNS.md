@@ -6,7 +6,7 @@
 
 ```
 Designs
-├── 1 Only Claude Code's plugin parts and Python's standard library — Nothing runs between hooks, and nothing is installed beyond the tools themselves  [plugin-and-stdlib]
+├── 1 Only host plugin parts and Python's standard library — Nothing runs between hooks, and nothing is installed beyond the tools themselves  [plugin-and-stdlib]
 ├── 2 An idle hook exits in milliseconds — A hook with nothing to do costs a process start  [idle-hook-milliseconds]
 ├── 3 A hook run ends within 30 seconds — A slow tool is cut off, never waited for  [hook-ends-in-30s]
 ├── 4 A finding counts only where the change made things worse — Old code a change doesn't touch never comes up  [only-where-made-worse]
@@ -22,13 +22,13 @@ Designs
 ---
 
 <a id="plugin-and-stdlib"></a>
-## 1 Only Claude Code's plugin parts and Python's standard library
+## 1 Only host plugin parts and Python's standard library
 
 `plugin-and-stdlib`
 
 Nothing runs between hooks, and nothing is installed beyond the tools themselves
 
-broom is built from hooks, skills, settings, `bin/` and `.lsp.json`, on Python 3.9 with no package beyond the standard library. A user installs the plugin and the tools their languages need, and nothing else. The cost is that every hook starts cold and state lives in files that many hooks share.
+broom is built from host plugin parts — Claude Code's `.claude-plugin/`, `hooks/hooks.json` and `.lsp.json`, and Antigravity's root `plugin.json`, `hooks.json` and `hooks/agy/` — plus skills, settings and `bin/`, on Python 3.9 with no package beyond the standard library. A user installs the plugin and the tools their languages need, and nothing else. The cost is that every hook starts cold and state lives in files that many hooks share.
 
 **Ask**: Does it need a process that outlives the hook, or a package the user must install for broom itself?
 
