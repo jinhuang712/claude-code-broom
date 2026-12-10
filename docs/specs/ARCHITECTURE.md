@@ -1,24 +1,23 @@
 # Architecture
 
-broom is a Claude Code plugin. Claude Code starts one of its hooks at a session start, a prompt, a Bash call, a Bash command that ended or failed, an edit and a turn's end. The hook runs the project's tools on what changed, then exits with a block, a note or nothing.
+broom is a dual-host plugin for Claude Code (`.claude-plugin/`) and Antigravity (`plugin.json`). Each host starts one of broom's hooks at a session start, a prompt or invocation, a command call, a command that ended or failed, an edit and a turn's end. The hook runs the project's tools on what changed, then exits with a block, a note or nothing.
 
 ```
-Claude Code
-  │ SessionStart · UserPromptSubmit · PreToolUse(Bash) · PostToolUse(edit, Bash) · PostToolUseFailure(Bash) · Stop · SubagentStop
-  ▼
-hooks/hooks.json ──▶ hooks/*.sh ──────▶ bin/broom ──▶ lib/broom/
-                                            ▲              │
-git pre-commit hook ────────────────────────┘              ├──▶ the project's tools (formatters, linters, type checkers)
-skills/ (setup · status · scan · clean) ───▶ bin/broom    ├──▶ defaults/ (configs where a project has none)
-.lsp.json ──▶ language servers                             ├──▶ <repo>/.broom/ (what broom found in that repo)
-                                                           └──▶ the data directory (state shared by every repo)
+Claude Code (hooks/hooks.json) ───▶ hooks/*.sh ──────┐
+                                                     ▼
+Antigravity (hooks.json) ────────▶ hooks/agy/*.sh ─▶ bin/broom ─▶ lib/broom/ (host.py adapts host I/O)
+                                                     ▲               │
+git pre-commit hook ─────────────────────────────────┘               ├──▶ the project's tools (formatters, linters, type checkers)
+skills/ (setup · status · scan · clean) ────────────▶ bin/broom      ├──▶ defaults/ (configs where a project has none)
+.lsp.json ──▶ language servers (Claude Code)                         ├──▶ <repo>/.broom/ (what broom found in that repo)
+                                                                     └──▶ the data directory (state shared by every repo)
 ```
 
 ---
 
 ## Hook declarations
 
-They say which Claude Code events start broom, with a 30-second timeout each. The Bash hooks and the synchronous prompt hook go through a shell prefilter first, which leaves before Python starts when there is nothing to do.
+They say which host events start broom, with a 30-second timeout each: `hooks/hooks.json` serves Claude Code, while root `hooks.json` and `hooks/agy/` serve Antigravity (AGY). The shell prefilters leave before Python starts when there is nothing to do, and `lib/broom/host.py` adapts host payloads and outputs.
 
 They live in `hooks/`.
 
@@ -59,7 +58,7 @@ It lives in `lib/broom/`.
 
 ## Default configs
 
-They are lint configs used only where a project has none, broom's own oxlint rules, the ast-grep rules that read smells from a syntax tree and the registry of tools with their install commands.
+They are lint configs used only where a project has none, the ast-grep rules that read smells from a syntax tree and the registry of tools with their install commands.
 
 They live in `defaults/`.
 
@@ -85,7 +84,7 @@ They live in `skills/`.
 
 What broom finds in a repo lives in `.broom/` at the root of the repo's main checkout, which git ignores and every linked worktree shares: known issues, the repo's ledger, the last blocked result, the check-up's counters, the session scan, passed content and a check that ran out of time. A file there names a file of the repo by its path from the root, so a moved repo keeps it.
 
-The rest lives in `~/.claude/plugins/data/broom-claude-code-broom/`: the tools' caches, sessions and claims, setup answers, the doctor's cache, the hook trace and an index of the repos that have a `.broom/`. A repo whose `.broom/` git tracks, or whose root broom can't write, keeps its records in a folder there.
+The rest lives per host: in `~/.claude/plugins/data/broom-broom/` (falling back to `broom-claude-code-broom/` if present) for Claude Code, and in `~/.gemini/antigravity/plugin_data/<plugin>/` or `~/.gemini/config/plugins/data/broom/` for Antigravity. It holds the tools' caches, sessions and claims, setup answers, the doctor's cache, the hook trace, any pending AGY notices (`agy-pending.jsonl`) and an index of the repos that have a `.broom/`. A repo whose `.broom/` git tracks, or whose root broom can't write, keeps its records in a folder there.
 
 - [053: What broom finds in a repo lives in the repo's `.broom/`](decisions/053-findings-live-in-the-repo.md)
 

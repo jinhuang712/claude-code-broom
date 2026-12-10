@@ -34,7 +34,7 @@ Past a point Python's tokenizer can't read, every line that isn't blank counts. 
 5 sources give the lines a function or a type takes:
 
 - **Python**: `ast` gives a function's and a class's first and last line.
-- **TS/JS**: oxlint's length rule leaves comments and blank lines out and labels the function. broom's own rule labels a class. broom counts the code lines under each label.
+- **TS/JS**: oxlint's length rule leaves comments and blank lines out and labels the function. ast-grep labels a class. broom counts the code lines under each label.
 - **Go**: ast-grep gives each function and method declaration, and each type with its methods. No linter measures a Go length.
 - **Rust**: ast-grep gives each type with its `impl` blocks. clippy counts a function's body itself.
 - **Swift**: SwiftLint counts a function's and a type's body itself.
@@ -84,7 +84,7 @@ clippy takes one threshold per lint, so it gets the soft limit, and the size in 
 
 A deprecated call needs types in Go, TS/JS, Rust and Swift, so it is found here too: by staticcheck's `SA1019` in the Go run, by rustc's `deprecated` lint in the clippy run, by oxlint's `typescript/no-deprecated` in the run that finds import cycles, and by the Swift compiler's `DeprecatedDeclaration` warnings. Swift's changed files are type-checked as the primary files of their target, which `swift package dump-package` names into a scratch path of broom's own, so the package is never built. A call into another module resolves only when a build left that module in the package's `.build`. That oxlint run is type-aware only where tsgolint is installed. Python's come from ruff in the scratch copy, where an alias imported from `typing` is dropped. The finding keeps the tool's own words, since they name what replaced the API.
 
-The session scan gives these tools 20 seconds between them. The quick ones go first and clippy last, and a tool the time runs out before is skipped with a note. `broom smells` from the command line has no such limit.
+The session scan gives these tools 20 seconds between them. The quick ones go first and clippy last, and a tool the time runs out before is skipped with a note. Tools whose metrics are all turned off in `smells_off` are skipped, and `tsgolint` (`--type-aware`) is skipped when `deprecated_api` is off. `broom smells` from the command line keeps all timeouts unbounded.
 
 - [015: Tools that need types run in the project's checkout](decisions/015-real-tree-for-typed-tools.md)
 
@@ -105,18 +105,6 @@ So broom picks the dependency-cruiser to run. Its own copy comes first: one inst
 
 ---
 
-## broom's own oxlint rules
-
-Six rules of broom's own are loaded as an oxlint JS plugin, an alpha feature, in a second oxlint pass. They need Node. Without it, or with an oxlint that can't load plugins, only these smells go unmeasured, and a note says so. A test loads the plugin with the oxlint installed, so an upgrade that breaks it shows up there. It was tested with oxlint 1.85 and Node 24.
-
-The commented-code rule guesses: a comment that compiles as JS and has code's punctuation, with `Note: x()` skipped as a label. TypeScript syntax in a comment doesn't compile, so it is missed.
-
-The broad-catch rule keeps the handlers it is inside of on a stack: a `catch` clause, or a function handed first to a `.catch()` call. Each mention of a handler's parameter counts for it, and a `throw` marks every open handler. A handler that closes with no mention beyond the parameter itself and no `throw` is reported, unless it is a `catch` with an empty body, which oxlint's own `no-empty` owns.
-
-oxlint's own rule list, read in full in 2026-11, has nothing for the first five smells, bar Jest's `require-to-throw-message`. For the broad catch only its rules named for `catch` were looked at, on 2026-11-19 with oxlint 1.85.
-
----
-
 ## Syntax trees
 
 What no linter covers is read from the file's syntax tree, never from a pattern of its text. A string, a comment or a raw string that looks like code is never taken for it, and a call split over several lines is read like one on a line.
@@ -129,6 +117,8 @@ The tree comes from 3 places:
 
 Code a parser can't read is left out, with a note: Swift's declaration that holds the error, and in the languages ast-grep reads the region its grammar marks as an error. Without ast-grep the smells it reads go unmeasured, with a note, and nothing blocks.
 
+Six smells in TS/JS (`type_lines`, `bool_params`, `globals`, `commented_code`, `missing_docs` and `broad_catch`) are read from `js-smells.yml`, `ts-smells.yml` and `js-probe.yml` instead of an oxlint JS plugin, so none require Node. Commented-out code in TS/JS probes both TypeScript and JSX syntax. Broad catches check `catch` blocks with statements and `.catch()` callbacks whose bound parameter is unreferenced in the body and whose handler never throws, skipping empty `catch {}` blocks that oxlint's `no-empty` already flags.
+
 A generated file is one whose comment on one of its first 5 lines says `DO NOT EDIT` or `@generated`. A file grew by imports alone when only its import declarations grew. A TS/JS function passed to `describe`, `it` or `test` is a container, and its length and complexity don't count. Each of these is read from the tree too.
 
 Commented-out code is decided by the language's own parser: a comment, or a run of whole-line comments, counts when its text parses as code with no error and holds a statement, a declaration, a call or an assignment. Prose that happens to parse still counts, so it stays a nit.
@@ -139,6 +129,7 @@ A Go package variable that a function assigns is read from every file in the fol
 
 - [038: Smells are read from a syntax tree](decisions/038-syntax-trees.md)
 - [042: A Go rule flags what its message says](decisions/042-go-rules-flag-their-message.md)
+- [061: TS/JS's six own smell rules run on ast-grep instead of an oxlint JS plugin](decisions/061-ts-smells-read-from-ast-grep.md)
 
 ---
 

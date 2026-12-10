@@ -62,7 +62,7 @@ A sized smell counts when the change pushed it past a limit, or grew it while pa
 | `nesting` | 4 | 6 | `PLR1702` | `max-depth` | `nestif` | read by broom |
 | `complexity` | 10 | 20 | `C901` | `complexity` | `gocognit` | `cyclomatic_complexity` |
 | `nested_ternary` | — | any | `ast` | `no-nested-ternary` | — | read by broom |
-| `type_lines` | 250 | — | `ast` | `broom/class-lines` | read by broom | `type_body_length` |
+| `type_lines` | 250 | — | `ast` | read by broom | read by broom | `type_body_length` |
 | `duplicate_lines` | 10 | 30 | jscpd | jscpd | jscpd | jscpd |
 
 13 notes on the table:
@@ -84,9 +84,11 @@ A sized smell counts when the change pushed it past a limit, or grew it while pa
 A file git sees as renamed is measured against its old path. A file whose code lines besides imports didn't grow isn't longer for the change.
 
 - **Why**:
+  - [005: Smells are measured by broom's limits in a scratch copy](../specs/decisions/005-own-bar-scratch-copy.md)
   - [006: A smell counts when the change pushed it past a limit](../specs/decisions/006-made-worse.md)
   - [007: A renamed file is measured against its old path](../specs/decisions/007-renames-and-imports.md)
   - [039: A length counts code lines](../specs/decisions/039-code-lines.md)
+  - [061: TS/JS's six own smell rules run on ast-grep instead of an oxlint JS plugin](../specs/decisions/061-ts-smells-read-from-ast-grep.md)
 
 ---
 
@@ -98,17 +100,17 @@ A change that adds an occurrence gets the smell's level. An occurrence counts wh
 |---|---|---|---|---|---|
 | `suppression` | block | `PGH003` `PGH004` | `ban-ts-comment` | `nolintlint` | `blanket_disable_command` |
 | `swallowed_error` | block | `S110` | `no-empty` `no-useless-catch` | `revive` `empty-block` | `no_empty_block` |
-| `commented_code` | block | `ERA001` | `broom/commented-code` | `gocritic` `commentedOutCode` | read by broom |
+| `commented_code` | block | `ERA001` | read by broom | `gocritic` `commentedOutCode` | read by broom |
 | `unused_params` | hint | `ARG` | `no-unused-vars` | `revive` `unused-parameter` | `unused_parameter` |
 | `magic_numbers` | nit | `PLR2004` | `no-magic-numbers` | `mnd` | `no_magic_numbers` |
 | `debug_output` | hint | `T201` `T203` | `no-console` | read by broom | read by broom |
 | `todo` | nit | `FIX` | `no-warning-comments` | `godox` | `todo` |
 | `type_escape` | hint | `ANN401` | `no-explicit-any` `no-non-null-assertion` | `revive` `unchecked-type-assertion` | `force_cast` `force_unwrapping` `force_try` |
-| `globals` | hint | `PLW0603` | `broom/module-state` | read by broom | read by broom |
-| `bool_params` | hint | `FBT001` | `broom/bool-params` | `revive` `flag-parameter` | read by broom |
+| `globals` | hint | `PLW0603` | read by broom | read by broom | read by broom |
+| `bool_params` | hint | `FBT001` | read by broom | `revive` `flag-parameter` | read by broom |
 | `broad_test_asserts` | hint | `PT011` | `jest/require-to-throw-message` | read by broom | read by broom |
-| `broad_catch` | hint | `BLE001` `E722` | `broom/broad-catch` | read by broom | read by broom |
-| `missing_docs` | hint | `D100` `D101` `D102` `D103` | `broom/missing-docs` | `revive` `exported` | `missing_docs` |
+| `broad_catch` | hint | `BLE001` `E722` | read by broom | read by broom | read by broom |
+| `missing_docs` | hint | `D100` `D101` `D102` `D103` | read by broom | `revive` `exported` | `missing_docs` |
 | `deprecated_api` | hint | `UP` and others | `typescript/no-deprecated` | `staticcheck` `SA1019` | `swiftc` `DeprecatedDeclaration` |
 | `skipped_test` | hint | read by broom | read by broom | read by broom | read by broom |
 | `untested_file` | nit | read by broom | read by broom | read by broom | read by broom |
@@ -123,7 +125,7 @@ A change that adds an occurrence gets the smell's level. An occurrence counts wh
 - Swift's `globals` rule finds a `var` at file level, `main.swift` aside.
 - Swift's `bool_params` rule finds an unlabeled `_ flag: Bool`.
 - A function handed to a call is the callee's choice and doesn't count for `bool_params`.
-- `module-state` is a `let` or `var` at module level that a function assigns.
+- TS/JS's `globals` rule flags a `let` or `var` at module level that a function assigns.
 - Go's `globals` is a package variable that a function assigns with `=`, an operator such as `+=`, `++` or `--`. A variable no function assigns is a table or a setting, and stays quiet. So do what `init` assigns, another package's variable that `main` assigns, a write to a field or an element, and a method call such as an atomic counter's `Add`. The variables come from every file of the package in the folder, and the finding marks each function's first assignment.
 - Go's `debug_output` is a call of `print` or `println`, or of `fmt.Print`, `fmt.Printf` or `fmt.Println` outside a `package main` program's own files. A print in a test file counts, and one in an `Example…` function doesn't.
 - Go's `type_escape` is a type assertion with one result, `x.(T)`, which panics on the wrong type. The comma-ok form checks it, `v, _ := x.(T)` among them. `any` doesn't count, since Go checks it at each use.
@@ -137,11 +139,12 @@ A change that adds an occurrence gets the smell's level. An occurrence counts wh
 
 Rust gets 9 of these from clippy and rustc: `suppression` · `swallowed_error` · `unused_params` · `debug_output` · `todo` · `type_escape` · `bool_params` · `deprecated_api` · `missing_docs`. broom reads 5 more from its syntax tree: `magic_numbers` · `commented_code` · `globals` · `broad_test_asserts` · `broad_catch`. A Rust global is a `static mut`, a `static` that holds a lock, a cell or an atomic, or a `thread_local!`, and a plain `static` is a constant. A broad test assertion is a `#[should_panic]` with no `expected`, or an `assert!` that any `Err` passes. Its `skipped_test` is an `#[ignore]`, read by broom. Its `swallowed_error` is a `Result` dropped with `let _ =`, and it is a nit, since that can be deliberate. Its `todo` is a `todo!()` or an `unimplemented!()`. Test code is not built, so a test may be long, unwrap and print. CSS, SCSS and Less have no smell tool.
 
-The five `broom/` rules need Node. Without it only these smells go unmeasured, and a note says so.
+The six TS/JS smells read by broom use ast-grep. Without it only those smells go unmeasured, and a note says so.
 
 - **Why**:
   - [009: An occurrence counts when the change raises the count](../specs/decisions/009-occurrence-by-count.md)
   - [042: A Go rule flags what its message says](../specs/decisions/042-go-rules-flag-their-message.md)
+  - [061: TS/JS's six own smell rules run on ast-grep instead of an oxlint JS plugin](../specs/decisions/061-ts-smells-read-from-ast-grep.md)
 
 ---
 

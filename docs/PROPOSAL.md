@@ -1,6 +1,6 @@
 # broom — Proposal
 
-> A ruler for code quality in Claude Code, and a tool for refactoring.
+> A ruler for code quality in coding agents, and a tool for refactoring.
 
 ---
 
@@ -116,7 +116,7 @@ Both rest on the project's own tools. broom detects what a repo needs and sets i
 
 ## Who it is for
 
-A developer who lets Claude Code change a repo and wants those changes to meet the repo's rules without watching each one. The same developer, the day they take over an old repo and plan its refactor. broom speaks to Claude on that developer's behalf: its blocks, its fix lines and its numbers are written for Claude to act on.
+A developer who lets Claude Code or Antigravity (AGY) change a repo and wants those changes to meet the repo's rules without watching each one. The same developer, the day they take over an old repo and plan its refactor. broom speaks to the agent on that developer's behalf: its blocks, its fix lines and its numbers are written for the agent to act on.
 
 ---
 

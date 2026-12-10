@@ -3,30 +3,39 @@
 4 things must be in place first:
 
 - macOS, where broom is developed and tested. Linux has what broom needs and has not been run. Windows is not supported: broom locks files and ends process groups in ways only those two have.
-- Claude Code 2.1.271 or later. The six language servers were last tested together on 2.1.329.
+- Claude Code 2.1.271 or later (tested together with all six language servers on 2.1.329), or Antigravity (AGY).
 - Python 3.9 or later as `python3`. macOS's system Python works: the test suite passed on its 3.9.6 on 2026-11-17.
 - git.
 
 ---
 
-## From a shell
+## Claude Code (from a shell)
 
-1. Run `claude plugin marketplace add jinhuang712/claude-code-broom`.
-2. Run `claude plugin install broom@claude-code-broom`.
+1. Run `claude plugin marketplace add jinhuang712/broom`.
+2. Run `claude plugin install broom@broom`.
 
 To check that it worked, start a session in a repo and run `broom doctor`.
 
 ---
 
-## From inside Claude Code
+## Inside Claude Code
 
-1. Add the marketplace with `/plugin marketplace add jinhuang712/claude-code-broom`.
-2. Install the plugin with `/plugin install broom@claude-code-broom`.
+1. Add the marketplace with `/plugin marketplace add jinhuang712/broom`.
+2. Install the plugin with `/plugin install broom@broom`.
 3. Start a session in a repo.
 
-When the repo lacks a tool or a config, Claude offers `/broom:setup`. It asks at most two questions: whether to install the missing tools, and whether to add formatter configs. It installs what the user picks and checks the result.
+When the repo lacks a tool or a config, the agent offers `/broom:setup`. It asks at most two questions: whether to install the missing tools, and whether to add formatter configs. It installs what the user picks and checks the result.
 
 To check that it worked, run `broom doctor` in the repo. It lists each language with its tools and says what is missing.
+
+---
+
+## Antigravity (AGY)
+
+1. Clone this repository or install from its path with `agy plugin install <path-to-clone>`.
+2. Enable it if needed with `agy plugin enable broom`.
+
+To check that it worked, run `agy plugin list` to confirm `broom` is active, then open a repo and run `broom doctor`.
 
 ---
 
@@ -51,22 +60,24 @@ Tools install machine-wide once. A gap the user leaves alone isn't raised again 
 
 ## Other language-server plugins
 
-Don't also enable a plugin whose language server serves Go, TS/JS, Rust, Python, Swift or CSS files, such as these 5: `gopls-lsp` · `typescript-lsp` · `rust-analyzer-lsp` · `pyright-lsp` · `swift-lsp`. broom's servers already do what they do. When two plugins serve the same files, only one language server starts. `broom doctor` names each such plugin, and `/broom:setup` offers to disable it.
+In Claude Code, don't also enable a plugin whose language server serves Go, TS/JS, Rust, Python, Swift or CSS files, such as these 5: `gopls-lsp` · `typescript-lsp` · `rust-analyzer-lsp` · `pyright-lsp` · `swift-lsp`. broom's servers already do what they do. When two plugins serve the same files, only one language server starts. `broom doctor` names each such plugin, and `/broom:setup` offers to disable it.
 
 ---
 
-## Commits made outside Claude
+## Commits made outside the agent
 
-Commits made by a wrapper script or by hand skip Claude Code's commit hook. Run `broom install-hook` in the repo to add git's own pre-commit hook for those.
+Commits made by a wrapper script or by hand skip the agent's commit hook. Run `broom install-hook` in the repo to add git's own pre-commit hook for those.
 
 ---
 
 ## Update
 
-Run `claude plugin marketplace update claude-code-broom && claude plugin update broom@claude-code-broom`.
+- Claude Code: `claude plugin marketplace update broom && claude plugin update broom@broom` (existing `broom@claude-code-broom` installs keep loading legacy settings and data paths).
+- Antigravity: pull the updated checkout and run `agy plugin install <path-to-clone>`.
 
 ---
 
 ## Remove
 
-Run `claude plugin uninstall broom@claude-code-broom`.
+- Claude Code: `claude plugin uninstall broom@broom`.
+- Antigravity: `agy plugin uninstall broom`.

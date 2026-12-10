@@ -15,7 +15,7 @@ This part bounds what one hook run may take: time, cores and waiting. It exists 
 
 ## Time
 
-`hooks.json` gives every hook a 30-second timeout, the async ones too. The commands a run starts share 25 seconds. A tool is cut off with everything it started, not left compiling in the background. The check then goes ahead without it and says so in a note.
+Both `hooks/hooks.json` (Claude Code) and root `hooks.json` (Antigravity) give every hook a 30-second timeout, the async ones too. The commands a run starts share 25 seconds. A tool is cut off with everything it started, not left compiling in the background. The check then goes ahead without it and says so in a note.
 
 A commit or a stop that a tool kept from finishing is never blocked for it, and the content isn't recorded as passed. At 28 seconds the hook gives up for what no command's timeout reaches.
 

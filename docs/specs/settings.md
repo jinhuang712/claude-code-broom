@@ -8,7 +8,7 @@ A setting resolves in this order: the repo's `.broom.json`, then the plugin's us
 
 ## Where the values come from
 
-Hooks receive user settings as environment variables. `broom` run from Bash doesn't get them, so it reads them from Claude Code's settings file.
+Hooks receive user settings as environment variables on Claude Code. When `broom` runs from Antigravity or from Bash without those variables, it reads `~/.config/broom/config.json` (or `$BROOM_CONFIG_HOME/config.json`) first, then Claude Code's settings file (`broom@broom`, falling back to `broom@claude-code-broom`).
 
 `.broom.json` sits at the git root. A linked worktree without one reads the main worktree's, so a `.broom.json` that git ignores still reaches the worktrees agents work in. `broom doctor` says where it was read from, and when git ignores it. It flags unknown keys and values.
 

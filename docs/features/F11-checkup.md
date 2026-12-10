@@ -124,12 +124,12 @@ Files, exports and symbols nothing uses are counted across the repo, not only on
 
 `missing_docs` is public code with no comment on what it is for: a module, a class or a function with no doc comment. A change that adds one gets a hint, and the check-up counts them across the repo.
 
-It uses the rule each language's linter already has: ruff's in Python, revive's in Go and SwiftLint's in Swift. oxlint has none, so in TS/JS a rule of broom's own looks at each exported function and class. Any comment that ends on the line above counts, and a lint directive does not. A private helper and a test need no comment.
+It uses the rule each language's linter already has: ruff's in Python, revive's in Go and SwiftLint's in Swift. oxlint has none, so in TS/JS broom reads each exported function and class from the syntax tree with `ast-grep`. Any comment that ends on the line above counts, and a lint directive does not. A private helper and a test need no comment.
 
 2 gaps:
 
 - In TS/JS a re-export, an exported type and a method are not looked at.
-- The TS/JS rule needs Node, like broom's other rules for oxlint.
+- The TS/JS rule needs `ast-grep`, like broom's other tree-read rules.
 
 - **How it works**: [Check-up](../specs/checkup.md)
 

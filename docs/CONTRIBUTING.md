@@ -6,7 +6,7 @@
 
 A change keeps broom on Python 3.9 with the standard library only. Read [DESIGNS.md](DESIGNS.md) before a change to how broom works, and [PHILOSOPHY.md](PHILOSOPHY.md) before a change to what it does.
 
-Ask before you start, in the repo's [GitHub issues](https://github.com/jinhuang712/claude-code-broom/issues).
+Ask before you start, in the repo's [GitHub issues](https://github.com/jinhuang712/broom/issues).
 
 ---
 
@@ -30,4 +30,4 @@ Work in a worktree of this repo, commit in small steps and land by fast-forward 
   - It takes about 2 minutes and writes nothing into your own broom data.
   - `python3 -m unittest discover -s tests` runs the same tests one after another.
 - `bin/broom smells` must count 0 code smells, and `bin/broom sweep --all --check` must end clean.
-- `claude plugin validate .` checks the plugin's manifest and parts.
+- `claude plugin validate .` and `agy plugin validate .` check the plugin manifests and parts.

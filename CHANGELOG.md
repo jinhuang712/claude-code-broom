@@ -6,6 +6,21 @@
 
 ---
 
+### Added
+
+- Support for Antigravity (AGY) alongside Claude Code through one plugin package, normalizing edit, command, prompt and turn-end hooks.
+- Host-neutral user configuration at `~/.config/broom/config.json` (overridable with `BROOM_CONFIG_HOME`), read alongside environment options and Claude Code settings.
+
+---
+
+### Changed
+
+- Renamed the project and marketplace from `claude-code-broom` to `broom`: before: `claude plugin marketplace add jinhuang712/claude-code-broom && claude plugin install broom@claude-code-broom`; after: `claude plugin marketplace add jinhuang712/broom && claude plugin install broom@broom`. Existing `broom@claude-code-broom` user settings and plugin data directories still load as fallbacks.
+- Moved TS/JS's six own smell rules (`type_lines`, `bool_params`, `globals`, `commented_code`, `missing_docs` and `broad_catch`) from oxlint's alpha JS plugin onto `ast-grep`, removing the Node requirement and adding TypeScript and JSX syntax parsing for commented-out code.
+- Commit checks now run linters/type-checkers and smell scans in parallel, and real-tree smell tools skip metrics disabled in `smells_off` (skipping `tsgolint` when `deprecated_api` is off).
+
+---
+
 ## 0.32.7 — 2026-12-10
 
 ---

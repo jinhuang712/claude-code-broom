@@ -1,6 +1,6 @@
 # CLI
 
-`broom` is called by a person in a shell, by Claude through the skills, and by Claude Code and git as a hook. It is on the Bash tool's PATH while the plugin is enabled.
+`broom` is called by a person in a shell, by the agent through the skills, and by Claude Code, Antigravity (AGY) and git as a hook. It is on the Bash tool's PATH while the plugin is enabled.
 
 Status: ✅ built · ⬜ planned
 
@@ -313,11 +313,11 @@ With `--only function_lines` or `--only type_lines` alone, the list goes on unde
 
 `broom hook <event>` handles one hook event. It is left out of `--help`.
 
-The 11 events: `commit` · `edit` · `prompt` · `answer` · `stop` · `subagent-stop` · `session` · `session-scan` · `pre-commit` · `test-ran` · `test-failed`.
+The 14 events: `commit` · `pre-commit` · `edit` · `prompt` · `answer` · `stop` · `subagent-stop` · `session` · `session-scan` · `test-ran` · `test-failed` · `post-command` · `pre-invocation` · `recheck-answered`.
 
-**Called by**: Claude Code through `hooks/hooks.json`, and git through the pre-commit script.
+**Called by**: Claude Code through `hooks/hooks.json`, Antigravity through root `hooks.json` and `hooks/agy/*.sh`, and git through the pre-commit script.
 
-**Prints**: stdout gets one JSON object when there is something to say. `commit` denies with a reason or adds context. `edit` adds context. `stop` and `subagent-stop` block with a reason or give a system message. `answer`, `prompt`, `session` and `session-scan` add context. stderr gets the denial text for `pre-commit`.
+**Prints**: stdout gets host JSON when there is something to say. `commit` denies with a reason or adds context. `edit` adds context. `stop` and `subagent-stop` block with a reason or give a system message. `answer`, `prompt`, `pre-invocation`, `session` and `session-scan` add context. stderr gets the denial text for `pre-commit`.
 
 **Fails**: `pre-commit` exits 1 on a denial. Every other event exits 0, also when a handler raises and when the hook gives up.
 
@@ -384,9 +384,12 @@ Each item of `smells` holds 7 keys: `file` · `line` · `lines` · `smell` · `l
 
 | Variable | Means | Default |
 |---|---|---|
-| `CLAUDE_PLUGIN_OPTION_<NAME>` | a user setting, read after the repo's `.broom.json` | the setting's default |
+| `CLAUDE_PLUGIN_OPTION_<NAME>` | a user setting read after `.broom.json` | the setting's default |
 | `CLAUDE_CONFIG_DIR` | where Claude Code's settings file is read | `~/.claude` |
-| `CLAUDE_PLUGIN_DATA` | the data directory | `~/.claude/plugins/data/broom-claude-code-broom` |
+| `BROOM_CONFIG_HOME` | folder holding user `config.json` | `~/.config/broom` |
+| `CLAUDE_PLUGIN_DATA` | the Claude Code data directory | `~/.claude/plugins/data/broom-broom` |
+| `BROOM_HOST` | force `claude` or `agy` host behavior | detected from payload |
+| `BROOM_DATA_DIR` · `PLUGIN_DATA` | override the host data directory | under `~/.claude` or `~/.gemini` |
 | `CLAUDE_PROJECT_DIR` | the base for relative paths from Serena's edit tools | unset |
 | `BROOM_HOOK_SECONDS` | the time the commands of one hook run share | 25 |
 | `BROOM_NO_ACCEPT` | any value but `0` turns `known --accept` off | unset |

@@ -5,11 +5,11 @@
   <img alt="broom：支持的语言、27 种坏味道检测和其他功能" src="../assets/hero-light.svg">
 </picture>
 
-> Claude Code 里的代码质量标尺，也是重构时的工具。
+> Coding Agent 里的代码质量标尺，也是重构时的工具。
 
-[![release](https://img.shields.io/github/v/release/jinhuang712/claude-code-broom?label=release&color=8b5cf6)](https://github.com/jinhuang712/claude-code-broom/releases) [![Claude Code plugin](https://img.shields.io/badge/Claude%20Code-plugin-d97757)](https://docs.claude.com/en/docs/claude-code/plugins) ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab) ![macOS](https://img.shields.io/badge/macOS-supported-0ea5e9) [![MIT](https://img.shields.io/badge/license-MIT-22c55e)](../LICENSE)
+[![release](https://img.shields.io/github/v/release/jinhuang712/broom?label=release&color=8b5cf6)](https://github.com/jinhuang712/broom/releases) [![Claude Code · Antigravity](https://img.shields.io/badge/hosts-Claude%20Code%20%C2%B7%20Antigravity-d97757)](https://docs.claude.com/en/docs/claude-code/plugins) ![Python 3.9+](https://img.shields.io/badge/python-3.9%2B-3776ab) ![macOS](https://img.shields.io/badge/macOS-supported-0ea5e9) [![MIT](https://img.shields.io/badge/license-MIT-22c55e)](../LICENSE)
 
-broom 是给 Coding Agent 用的工具，自己不带任何模型。它让 Claude 的改动在离开会话之前，先过一遍项目自己的格式化工具、lint 工具和类型检查；有人问起代码状况时，它用同一种量法量整个仓库。检查一次改动时，它评判这次改动和它碰到的代码，所以老仓库里的旧警告不会压到一个小修复上。类型错误是唯一的例外，因为改了签名会弄坏任何地方的调用方。
+broom 是给 Coding Agent（Claude Code 和 Antigravity）用的插件，自己不带任何模型。它让 agent 的改动在离开会话之前，先过一遍项目自己的格式化工具、lint 工具和类型检查；有人问起代码状况时，它用同一种量法量整个仓库。检查一次改动时，它评判这次改动和它碰到的代码，所以老仓库里的旧警告不会压到一个小修复上。类型错误是唯一的例外，因为改了签名会弄坏任何地方的调用方。
 
 [English](../README.md)
 
@@ -22,7 +22,7 @@ broom 是给 Coding Agent 用的工具，自己不带任何模型。它让 Claud
   <img alt="六个时机会启动 broom：谁引起的、broom 做什么、broom 底下靠什么" src="../assets/flow-light.svg">
 </picture>
 
-六个时机会启动 broom：其中三个它只告知 Claude 或记一笔，另外三个是拦截点，问题解决前不放行。
+六个时机会启动 broom：其中三个它只告知 agent 或记一笔，另外三个是拦截点，问题解决前不放行。
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../assets/gate-dark.svg">
@@ -34,13 +34,13 @@ broom 是给 Coding Agent 用的工具，自己不带任何模型。它让 Claud
 <details>
 <summary>文字版</summary>
 
-- 🧰 **配置**：在仓库里开会话时，broom 发现缺什么，Claude 就提议帮你安装和配置。
-- 🧹 **清扫**：每次编辑后，它格式化文件，并把快速 lint 发现的问题告诉 Claude。提交时和每轮对话结束时，它对 Claude 的改动做格式化、lint 和类型检查，问题解决前不放行。
+- 🧰 **配置**：在仓库里开会话时，broom 发现缺什么，agent 就提议帮你安装和配置。
+- 🧹 **清扫**：每次编辑后，它格式化文件，并把快速 lint 发现的问题告诉 agent。提交时和每轮对话结束时，它对 agent 的改动做格式化、lint 和类型检查，问题解决前不放行。
 - 🧪 **测过才算完**：改了代码的一轮对话，要等项目的测试在这些代码上跑过才能结束，否则要留下你看得到的理由。
 - 👃 **闻味道**：改动让代码过长、嵌套过深或出现重复时会被拦住，直到清理干净，或带理由放行。
-- 👀 **看见**：六种语言的语言服务器让 Claude 边改边看到诊断。
+- 👀 **看见**：六种语言的语言服务器让 Claude Code 在编辑时看到诊断。
 - 📊 **诊断**：`broom diagnose`、`broom stats` 和 `broom compare` 给出整个仓库在重构前后的数字。
-- 🩺 **体检**：会话开始时它数一遍仓库里的腐化，某个数字变大了就告诉 Claude 一次。
+- 🩺 **体检**：会话开始时它数一遍仓库里的腐化，某个数字变大了就告诉 agent 一次。
 
 </details>
 
@@ -52,11 +52,10 @@ broom 是给 Coding Agent 用的工具，自己不带任何模型。它让 Claud
 ## 安装
 
 ```sh
-claude plugin marketplace add jinhuang712/claude-code-broom
-claude plugin install broom@claude-code-broom
+claude plugin marketplace add jinhuang712/broom && claude plugin install broom@broom
 ```
 
-需要 macOS、Claude Code 2.1.271 或更高版本、Python 3.9+（命令名 `python3`）和 git。其余内容在 [INSTALL.md](INSTALL.md)（英文）：在 Claude Code 里的装法、每种语言的工具、更新和卸载。
+需要 macOS、Claude Code 2.1.271 或更高版本或 Antigravity (AGY)、Python 3.9+（命令名 `python3`）和 git。其余内容在 [INSTALL.md](INSTALL.md)（英文）：Antigravity 装法、在 Claude Code 里的装法、每种语言的工具、更新和卸载。
 
 > [!WARNING]
 > Linux 没有测试过，Windows 不支持。
@@ -65,9 +64,9 @@ claude plugin install broom@claude-code-broom
 
 ## 怎么用
 
-在某个仓库里开一个会话。缺工具或缺配置时，Claude 会提议运行 `/broom:setup`，它最多问两个问题。
+在某个仓库里开一个会话。缺工具或缺配置时，agent 会提议运行 `/broom:setup`，它最多问两个问题。
 
-然后让 Claude 干活。它提交的改动违反规则时，提交会被拦下，并附上一份报告：
+然后让 agent 干活。它提交的改动违反规则时，提交会被拦下，并附上一份报告：
 
 ```text
 [broom] Commit blocked: 2 issue(s) in the files being committed. Fix them and commit again.
@@ -80,7 +79,7 @@ tsc (~/code/app):
 Trying again passes nothing: only a fix does, or accepting with a reason. If one predates this change or is a false positive, run `broom known --accept "<why>"`, then commit again.
 ```
 
-Claude 修好问题后再次提交。broom 有三个命令，上面这些都不需要你运行它们：
+agent 修好问题后再次提交。broom 有三个命令，上面这些都不需要你运行它们：
 
 | 命令 | 做什么 |
 |---|---|
@@ -97,13 +96,13 @@ Claude 修好问题后再次提交。broom 有三个命令，上面这些都不�
 ```
 
 > [!TIP]
-> 想修掉发现的问题，说出要修哪些即可。Claude 会从最严重的开始，小步、带测试地清理。
+> 想修掉发现的问题，说出要修哪些即可。agent 会从最严重的开始，小步、带测试地清理。
 
 ---
 
 ## 配置
 
-`/config` 里的四个设置都从默认值开始，从不询问。仓库根目录的 `.broom.json` 可以为单个仓库覆盖它们，还能排除路径、调整坏味道的上限。[F7: Settings](features/F7-settings.md)（英文）列出了全部设置。
+Claude Code `/config` 或 `~/.config/broom/config.json` 里的四个设置都从默认值开始，从不询问。仓库根目录的 `.broom.json` 可以为单个仓库覆盖它们，还能排除路径、调整坏味道的上限。[F7: Settings](features/F7-settings.md)（英文）列出了全部设置。
 
 broom 在一个仓库里发现的东西，比如带理由接受的问题和它的记录，都放在仓库根目录的 `.broom/` 里。这个文件夹自己让 git 忽略自己，所以永远不会被提交。
 
@@ -111,11 +110,12 @@ broom 在一个仓库里发现的东西，比如带理由接受的问题和它�
 
 ## 架构
 
-Claude Code 在会话开始、收到提示、调用 Bash、Bash 命令失败、编辑文件和一轮对话结束时启动 broom 的某个钩子。钩子对改动的部分运行项目自己的工具，然后以拦截、一条说明或什么都不说退出。
+Claude Code 和 Antigravity 会在会话开始、收到提示或调用、运行命令、命令失败、编辑文件和一轮对话结束时启动 broom 的钩子。钩子统一宿主输入后对改动部分运行项目自己的工具，再按宿主格式返回拦截、说明或无输出。
 
 ```mermaid
 flowchart LR
-  CC["Claude Code<br/>session start · prompt · Bash · edit · turn end"]:::host
+  CC["Claude Code<br/>hooks/hooks.json"]:::host
+  AGY["Antigravity (AGY)<br/>hooks.json · hooks/agy/"]:::host
   GIT["git's pre-commit hook"]:::host
   SK["skills<br/>setup · status · scan · clean"]:::host
   H["hooks/"]:::broom
@@ -127,6 +127,7 @@ flowchart LR
   S[("data directory<br/>caches shared by every repo")]:::data
   LSP[".lsp.json<br/>language servers"]:::tool
   CC --> H --> B --> L
+  AGY --> H
   GIT --> B
   SK --> B
   L --> T

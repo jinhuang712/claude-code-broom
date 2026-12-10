@@ -1,17 +1,17 @@
 # Commit check
 
-The commit check formats what a `git commit` takes, lints and type-checks it, and denies the commit while findings remain. It exists so that Claude's work meets the project's rules before it lands.
+The commit check formats what a `git commit` takes, lints and type-checks it, and denies the commit while findings remain. It exists so that the agent's work meets the project's rules before it lands.
 
-It has two entrances. Claude Code's PreToolUse hook sees the Bash command before it runs. git's own pre-commit hook, once `broom install-hook` adds it, sees the staged files.
+It has three entrances: Claude Code's `PreToolUse` hook on `Bash`, Antigravity's `PreToolUse` hook on `run_command`, and git's own pre-commit hook once `broom install-hook` adds it.
 
 ```
-Bash call ─▶ hooks/commit.sh ─▶ mentions git and commit? ─ no ─▶ exit (~13 ms)
-                                        │ yes
-                                        ▼
-                               bin/broom reads the command ─ can't commit ─▶ exit (~60 ms)
-                                        │ a commit
-                                        ▼
-                               the files it takes ─▶ format · re-stage ─▶ check ─▶ deny, or let through
+command call ─▶ commit/maytest prefilter ─▶ mentions git and commit? ─ no ─▶ exit (~13 ms)
+                                                   │ yes
+                                                   ▼
+                                          bin/broom reads the command ─ can't commit ─▶ exit (~60 ms)
+                                                   │ a commit
+                                                   ▼
+                                          the files it takes ─▶ format · re-stage ─▶ check ─▶ deny, or let through
 ```
 
 ---
@@ -39,7 +39,7 @@ The files are formatted, and what was staged in full is staged again. A partly s
 
 ## Checking
 
-The files are linted and type-checked, their smells are measured, and the result is filtered to what counts. Findings deny the commit with a report of at most 40 findings, grouped by tool.
+The linters/type-checkers and per-repo smell checks run concurrently in `checked()`, and the result is filtered to what counts. Findings deny the commit with a report of at most 40 findings, grouped by tool.
 
 The report has a fixed order: what was blocked and what to do, the findings, the usual fix of each kind of smell among them, what is not a fix, the way to accept a finding, and the checks that were skipped. The fix lines come from one data file, which `broom fixes` prints too. The report holds at most 9,000 characters, and findings give way to the rest of it.
 
@@ -49,6 +49,7 @@ A hint denies the commit as a block does. A nit, which is a slight smell, goes i
 
 - [003: Every finding passes fixed or accepted with a reason](decisions/003-reason-for-every-pass.md)
 - [016: A smell past the hard limit blocks like a type error](decisions/016-severe-smells.md)
+- [060: One plugin serves Claude Code and Antigravity through a thin host adapter](decisions/060-one-plugin-for-claude-code-and-antigravity.md)
 
 ---
 

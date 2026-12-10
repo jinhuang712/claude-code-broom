@@ -7,26 +7,10 @@
 ```
 Issues
 ├── refactor
-│   ├── I2: Three paths call the same tools
-│   ├── I5: Six rules sit on an alpha plugin API
 │   └── I6: The Bash parser guesses what git's hook knows
 └── fix
     └── I3: The cause of the reported Stop hang is unconfirmed
 ```
-
----
-
-## I2: Three paths call the same tools
-
-- type: refactor
-- why:
-  - The lint check, the scratch copy and the real tree each start the same linters on the same files.
-  - A cache keeps the base of a change from being measured twice, and the rest still runs more than once.
-- found: a review of the hooks' cost, 2026-11-16
-- touches:
-  - [F2.1: Commit check](../features/F2-sweep.md#f21-commit-check)
-  - [F4: Smells](../features/F4-smells.md)
-- next: the ledger's seconds per tool, to say which run to keep
 
 ---
 
@@ -41,20 +25,6 @@ Issues
 - touches:
   - [F2.7: Time limit](../features/F2-sweep.md#f27-time-limit)
 - next: a `hook-trace.log` from the machine where it happened
-
----
-
-## I5: Six rules sit on an alpha plugin API
-
-- type: refactor
-- why:
-  - 6 smells in TS/JS come from rules of broom's own: `bool_params` · `type_lines` · `globals` · `commented_code` · `missing_docs` · `broad_catch`.
-  - They load through oxlint's JS plugins, which oxlint's docs call alpha.
-  - They need Node.
-- found: a review of what broom wrote itself, 2026-11-17
-- touches:
-  - [F4.2: Occurrence smells](../features/F4-smells.md#f42-occurrence-smells)
-- next: the fix rate of these six rules, to say whether to move them to another tool or drop them
 
 ---
 

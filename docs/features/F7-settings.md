@@ -17,7 +17,7 @@ Settings start at defaults that suit most people and are never asked. The user c
 
 ## F7.1: User settings
 
-Four settings sit in `/config`, each with a default.
+Four settings sit in Claude Code `/config` or `~/.config/broom/config.json`, each with a default.
 
 | Setting | Default | Other values | Why it exists |
 |---|---|---|---|

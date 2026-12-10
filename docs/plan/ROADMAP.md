@@ -1,6 +1,6 @@
 # Roadmap
 
-**Current checkpoint**: [CP8: Lighter](#cp8-lighter). [CP15: Sharper rules and more rot](#cp15-sharper-rules-and-more-rot) shipped its 13 items on 2026-11-27 and waits for the fix rate it is judged by. [CP16: Tests by what they prove](#cp16-tests-by-what-they-prove) was set that day and ended with 0.31.0. [CP17: Findings live in the repo](#cp17-findings-live-in-the-repo) was set that day and ended with 0.32.0. [CP14: No clock](#cp14-no-clock) and [CP13: Nothing is forgotten](#cp13-nothing-is-forgotten) ended that day, in that order at the user's word. [CP8: Lighter](#cp8-lighter) waits for the ledger's numbers from 0.29.0: 100 checks that ran a tool for the check time and 100 findings that ended for the fix rate. The user set on 2026-11-20 that no feature is added until then, and lifted that for CP13, CP14, CP15, CP16 and CP17. What follows them is open in [What it takes for a second user to install broom and stay](TODO.md#p1discussion-what-it-takes-for-a-second-user-to-install-broom-and-stay). [CP9: Ready for a public release](#cp9-ready-for-a-public-release) ended on 2026-11-20 with 0.28.0, once the README got its hero. CP10 ended on 2026-11-20 with 0.26.0, and [CP11: Read from a syntax tree](#cp11-read-from-a-syntax-tree) with 0.27.0 that day. CP6 ended on 2026-11-19 with 0.25.0, once the user moved its last two items to [CP9: Ready for a public release](#cp9-ready-for-a-public-release). CP2 and CP3 shipped, and their goals that need use are still open. CP7 ended with 0.24.0, CP5 with 0.22.0, CP2.2 with 0.22.2 and CP4 with 0.23.0.
+**Current checkpoint**: [CP8: Lighter](#cp8-lighter). [CP8.2: Fewer runs and less code](#cp82-fewer-runs-and-less-code) landed its parallel commit check, real-tree `smells_off` pruning and `ast-grep` migration for TS/JS on 2026-12-10 alongside Antigravity support and the project rename to `broom`, leaving the Bash parser removal and final check-time numbers. [CP15: Sharper rules and more rot](#cp15-sharper-rules-and-more-rot) shipped its 13 items on 2026-11-27 and waits for the fix rate it is judged by. [CP16: Tests by what they prove](#cp16-tests-by-what-they-prove) was set that day and ended with 0.31.0. [CP17: Findings live in the repo](#cp17-findings-live-in-the-repo) was set that day and ended with 0.32.0. [CP14: No clock](#cp14-no-clock) and [CP13: Nothing is forgotten](#cp13-nothing-is-forgotten) ended that day, in that order at the user's word. [CP8: Lighter](#cp8-lighter) waits for the ledger's numbers from 0.29.0: 100 checks that ran a tool for the check time and 100 findings that ended for the fix rate. The user set on 2026-11-20 that no feature is added until then, and lifted that for CP13, CP14, CP15, CP16 and CP17. What follows them is open in [What it takes for a second user to install broom and stay](TODO.md#p1discussion-what-it-takes-for-a-second-user-to-install-broom-and-stay). [CP9: Ready for a public release](#cp9-ready-for-a-public-release) ended on 2026-11-20 with 0.28.0, once the README got its hero. CP10 ended on 2026-11-20 with 0.26.0, and [CP11: Read from a syntax tree](#cp11-read-from-a-syntax-tree) with 0.27.0 that day. CP6 ended on 2026-11-19 with 0.25.0, once the user moved its last two items to [CP9: Ready for a public release](#cp9-ready-for-a-public-release). CP2 and CP3 shipped, and their goals that need use are still open. CP7 ended with 0.24.0, CP5 with 0.22.0, CP2.2 with 0.22.2 and CP4 with 0.23.0.
 
 ---
 
@@ -24,9 +24,9 @@ Roadmap
 │   └── ✅ CP5.4: Rust's missing smells
 ├── ✅ CP6: Polish and self-test — every goal run in a real session, every rough edge smoothed
 ├── ✅ CP7: Nothing is waved through — three moments in Claude's flow, and no pass without a reason
-├── ⬜ CP8: Lighter — less code, fewer runs, less noise
+├── 🟨 CP8: Lighter — less code, fewer runs, less noise
 │   ├── ⬜ CP8.1: Fewer interruptions
-│   └── ⬜ CP8.2: Fewer runs and less code
+│   └── 🟨 CP8.2: Fewer runs and less code
 ├── ✅ CP9: Ready for a public release — the README's face and the language servers proven
 │   ├── ✅ CP9.1: Three commands
 │   └── ✅ CP9.2: The README's face and the language servers
@@ -372,7 +372,7 @@ The user set this on 2026-11-18: a check that lets Claude carry on puts Claude's
 
 ## CP8: Lighter
 
-**Status**: ⬜
+**Status**: 🟨
 
 The ledger's numbers say which rule is noise and which tool is slow. This checkpoint cuts by them.
 
@@ -416,13 +416,13 @@ The ledger's numbers say which rule is noise and which tool is slow. This checkp
 
 ### CP8.2: Fewer runs and less code
 
-**Status**: ⬜
+**Status**: 🟨
 
 **Delivers** (4):
 
 - The test suite runs each file in a process of its own and takes about 40 seconds where it took 150, done on 2026-11-17.
-- [I2: Three paths call the same tools](ISSUES.md#i2-three-paths-call-the-same-tools)
-- [I5: Six rules sit on an alpha plugin API](ISSUES.md#i5-six-rules-sit-on-an-alpha-plugin-api)
+- Commit checks run linters/type-checkers and smell checks concurrently, and real-tree smell tools whose metrics are in `smells_off` (`tsgolint` included) are skipped, done on 2026-12-10.
+- TS/JS's six own smell rules moved from oxlint's alpha JS plugin and Node to `ast-grep` syntax-tree rules, done on 2026-12-10.
 - [I6: The Bash parser guesses what git's hook knows](ISSUES.md#i6-the-bash-parser-guesses-what-gits-hook-knows)
 
 **Exit criteria** (2):
