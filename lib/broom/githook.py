@@ -15,7 +15,7 @@ MARK = "Added by `broom install-hook`"
 OWN = f"#!/bin/sh\n# {MARK}"  # how a hook that is broom's own starts: only such a file is ever written over
 MARKETPLACE_BROOM = '"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/broom/bin/broom"'
 LEGACY_MARKETPLACE_BROOM = '"${CLAUDE_CONFIG_DIR:-$HOME/.claude}/plugins/marketplaces/claude-code-broom/bin/broom"'
-AGY_BROOM = '"${HOME}/.gemini/config/plugins/broom/bin/broom"'
+AGY_BROOM = '"${GEMINI_CONFIG_DIR:-$HOME/.gemini/config}/plugins/broom/bin/broom"'
 # Where a hook looks for broom: the marketplace's copy (or legacy rename / AGY copy), else this install, else
 # broom from the PATH.
 CANDIDATES = (f'{MARKETPLACE_BROOM} {LEGACY_MARKETPLACE_BROOM} {AGY_BROOM} '

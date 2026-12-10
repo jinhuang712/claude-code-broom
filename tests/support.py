@@ -112,8 +112,8 @@ class BroomCase(unittest.TestCase):
                if not k.startswith(host_prefixes) and k not in ("PLUGIN_ROOT", "PLUGIN_DATA")}
         # An empty Claude config, so the real user settings (broom's options, enabled plugins) never leak in.
         self.env = {**env, **GIT_ENV, "CLAUDE_PLUGIN_DATA": str(self.tmp / "data"),
-                    "CLAUDE_CONFIG_DIR": str(self.config_dir()), "BROOM_CONFIG_HOME": str(self.tmp / "broom-config"),
-                    "BROOM_HOOK_SECONDS": TEST_HOOK_SECONDS}
+                    "CLAUDE_CONFIG_DIR": str(self.config_dir()), "GEMINI_CONFIG_DIR": str(self.tmp / "gemini-config"),
+                    "BROOM_CONFIG_HOME": str(self.tmp / "broom-config"), "BROOM_HOOK_SECONDS": TEST_HOOK_SECONDS}
         # The data directory of this process is the hooks' too, one per test: what a measurement found is kept by
         # content, and one test's must not stand in for another's, which may run the same text with a tool broken.
         self.addCleanup(isolation.repoint(isolation.PATHS, self.tmp / "data").close)

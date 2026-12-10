@@ -229,7 +229,7 @@ class AgyTest(BroomCase):
 
         self.assertIn("marketplaces/broom/bin/broom", githook.CANDIDATES)
         self.assertIn("marketplaces/claude-code-broom/bin/broom", githook.CANDIDATES)
-        self.assertIn(".gemini/config/plugins/broom/bin/broom", githook.CANDIDATES)
+        self.assertIn("${GEMINI_CONFIG_DIR:-$HOME/.gemini/config}/plugins/broom/bin/broom", githook.CANDIDATES)
 
 
 if __name__ == "__main__":
