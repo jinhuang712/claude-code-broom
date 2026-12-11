@@ -272,9 +272,10 @@ A total that leaves out what Claude accepted reads cleaner than the code is. So 
 - **Stance**: [What happens to what Claude hides?](docs/PHILOSOPHY.md#philosophy-what-happens-to-what-claude)
 - **How it works**: [What counts](docs/specs/what-counts.md), [Cleanup](docs/specs/cleanup.md)
 
-**Shaped by** (1):
+**Shaped by** (2):
 
 - What Claude hides is collapsed and still counts (`collapsed-still-counts`)
+- SessionStart stays silent when nothing needs action (`sessionstart-stays-silent-when-nothing`)
 
 **Checked by** (1):
 

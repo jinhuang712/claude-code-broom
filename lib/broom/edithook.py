@@ -12,11 +12,14 @@ import re
 from pathlib import Path
 from typing import Optional
 
+from . import host
 from .config import REPO_FILE, excluded, setting
 from .gitutil import git_root
-from .state import append_line
+from .state import append_line, read_lines
 from .toolchain import lang_of
 from .turns import note_config, turn_dir
+
+CARD_TOLD = "card-told.txt"
 
 SERENA_ONE_FILE = re.compile(
     r"^mcp__.*serena.*__(replace_symbol_body|insert_after_symbol|insert_before_symbol|replace_content|create_text_file)$"
@@ -52,25 +55,46 @@ def edited_path(data: dict, sd: Path) -> Optional[Path]:
     return None
 
 
+def first_edit_card(root: Path, sd: Path) -> Optional[str]:
+    """Return the repo's limits card once per session or subagent on its first code edit, else None."""
+    if str(root) in read_lines(sd / CARD_TOLD):
+        return None
+    from .card import limits_card
+
+    card = limits_card(root)
+    if not card:
+        return None
+    append_line(sd / CARD_TOLD, str(root))
+    return card
+
+
 def hook_edit(data: dict) -> None:
-    """The edit hook: list the file a tool call changed for the stop check, format it if format_on is edit, and tell
-    Claude what the fast linter finds on its changed lines unless check_on is off (see editcheck)."""
+    """The edit hook: list the file a tool call changed for the stop check, send the limits card once on the first
+    code edit in a repo, format it if format_on is edit, and tell Claude what the fast linter finds on its changed
+    lines unless check_on is off (see editcheck)."""
     sd = turn_dir(data)
     path = edited_path(data, sd)
     if path is None or not path.is_file():
         return
     path = path.resolve()
-    if git_root(path.parent) is None or excluded(path):
+    root = git_root(path.parent)
+    if root is None or excluded(path):
         # Outside any repo is a scratch file, a draft script in a temp directory: no project's code. Ten style
         # findings in one subagent's draft once stopped its session's turn.
         return
     if path.name == REPO_FILE:
         note_config(path, sd)
     format_on, check_on = setting("format_on", path), setting("check_on", path)
-    if check_on == "stop" and lang_of(path):
+    is_code = bool(lang_of(path))
+    if check_on == "stop" and is_code:
         append_line(sd / "edits.txt", str(path))
+    card = first_edit_card(root, sd) if check_on != "off" and is_code else None
+    lint_msg = None
     if format_on == "edit" or check_on != "off":
         from .editcheck import after_edit
 
         # Claude Code shows Claude the diff of a file changed on disk since its last read, so a format says nothing.
-        after_edit(path, sd, format_it=format_on == "edit", check_it=check_on != "off")
+        lint_msg = after_edit(path, sd, format_it=format_on == "edit", check_it=check_on != "off")
+    parts = [p for p in (card, lint_msg) if p]
+    if parts:
+        host.emit_context("PostToolUse", "\n\n".join(parts), sd)

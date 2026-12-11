@@ -20,6 +20,11 @@ LEAKY = "x = 1\n\n\ndef f():\n    unused = 1\n    return 2\n"  # F841 on line 5
 class EditCheckTest(BroomCase):
     """The light check after an edit, with ruff, the fast linter every machine here has."""
 
+    def setUp(self) -> None:
+        super().setUp()
+        # Isolate fast-lint assertions here; first-edit delivery of the limits card is tested in test_card.py.
+        self.env["CLAUDE_PLUGIN_OPTION_SMELLS"] = "off"
+
     def edit(self, r: Path, name: str, text: str, session: str = "s1", **options: str) -> dict:
         (r / name).write_text(text)
         payload = {"session_id": session, "cwd": str(r), "tool_name": "Edit", "tool_input": {"file_path": str(r / name)}}

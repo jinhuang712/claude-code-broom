@@ -79,18 +79,15 @@ class StandingTest(BroomCase):
                          (before["smells"], before["hints"], 1, before["smells"] - 1))
         self.assertIn("accepted as known, collapsed", self.cli(r, "diagnose").stdout)
 
-    def test_the_session_note_counts_known_smells_and_a_dismissed_one_keeps_its_count(self) -> None:
+    def test_the_session_note_counts_known_smells_and_stays_quiet_when_dismissed(self) -> None:
         data = {"head": "h", "total": 9, "severe": 4, "known": 3, "open_severe": 2, "hotspots": ["a.py"]}
         self.assertIn("4 code smell(s) past the hard limit in this repo (9 in all; 3 accepted as known, collapsed;",
                       hotspots.session_note(self.tmp, data))
-        self.assertIn("in all; 3 accepted as known, collapsed). Don't raise a cleanup",
-                      hotspots.session_note(self.tmp, {**data, "open_severe": 0}), "every severe one is accepted")
+        self.assertIsNone(hotspots.session_note(self.tmp, {**data, "open_severe": 0}), "every severe one is accepted")
         dismissed = repodata.at(self.tmp) / repodata.DISMISSED  # no repo: the folder outside any
         dismissed.parent.mkdir(parents=True, exist_ok=True)
         dismissed.write_text(json.dumps({str(self.tmp): 4}))
-        self.assertEqual(hotspots.session_note(self.tmp, data),
-                         "broom: 4 code smell(s) past the hard limit in this repo (9 in all; 3 accepted as known, "
-                         "collapsed). Don't raise a cleanup for them.")
+        self.assertIsNone(hotspots.session_note(self.tmp, data), "dismissed stays quiet until count grows")
         self.assertIn("clean skill", hotspots.session_note(self.tmp, {**data, "severe": 5}), "the count grew")
 
     @unittest.skipUnless(HAS_PY, "ruff missing")

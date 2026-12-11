@@ -14,9 +14,9 @@ class SessionHooksTest(BroomCase):
         r = self.go_repo()
         env = {**self.env, "CLAUDE_CONFIG_DIR": str(self.config_dir())}
         self.cli(r, "install-hook", env=env)  # git's hook is a gap like any tool
-        self.assertEqual(self.noted(self.session(r, "a", env)), "")
+        self.assertEqual(self.session(r, "a", env), {})
         start = time.time()
-        self.assertEqual(self.noted(self.session(r, "b", env)), "")
+        self.assertEqual(self.session(r, "b", env), {})
         self.assertLess(time.time() - start, 1.0, "the cached doctor keeps SessionStart fast")
         self.assertEqual(self.session(self.repo({"README.md": "hi\n"}), "c", env), {}, "no languages, nothing to say")
 

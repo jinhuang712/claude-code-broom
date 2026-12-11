@@ -179,3 +179,28 @@ def drop_excluded(root: Path, files: List[Path]) -> List[Path]:
         if not matches(rel):
             out.append(f)
     return out
+
+
+LimitMap = Dict[str, Tuple[int, int]]
+
+
+def moved(base: LimitMap, pairs: object) -> LimitMap:
+    """`base` with the pairs a .broom.json entry sets: {"function_lines": [50, 100], ...}."""
+    out = dict(base)
+    for name, pair in (pairs if isinstance(pairs, dict) else {}).items():
+        if name in out and isinstance(pair, list) and len(pair) == LIMIT_PAIR and all(isinstance(n, int) for n in pair):
+            out[name] = (pair[0], pair[1])
+    return out
+
+
+def for_tests(code: LimitMap) -> LimitMap:
+    """The limits a test file starts from: the code's `code`, with a file `TEST_FILE_FACTOR` times as long."""
+    soft, hard = code["file_lines"]
+    return {**code, "file_lines": (soft * TEST_FILE_FACTOR, hard * TEST_FILE_FACTOR)}
+
+
+def repo_limits(repo: Path) -> Tuple[LimitMap, LimitMap]:
+    """The repo's code and test smell limits from `.broom.json` (`limits`, then `for_tests` + `test_limits`)."""
+    config = repo_config(repo)
+    code = moved(SMELL_LIMITS, config.get("limits"))
+    return code, moved(for_tests(code), config.get("test_limits"))

@@ -29,6 +29,8 @@ What needs a build, a Node start with a project's own plugins or the whole repo 
 
 A finding counts as it does at a commit: on a line that differs from HEAD, and not known. It is told once for a file in a session, and again only after it went away and came back. A message names five findings at most and counts the rest. The hook never blocks.
 
+On the first edit to a code file in a repo by a session or subagent (when `check_on` is not `off` and `smells` is not `off`), the edit hook also delivers the slimmed limits card once in the same `PostToolUse` context, built from `.broom.json` and defaults with no tool or git subprocess.
+
 ---
 
 <a id="spec-edit-check-switches"></a>

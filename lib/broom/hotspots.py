@@ -293,28 +293,26 @@ def summary(repo: Path) -> Optional[dict]:
 
 
 def session_note(repo: Path, data: Optional[dict]) -> Optional[str]:
-    """The note on the repo's smells, from a summary: none when smells are off or none is past the hard limit. It asks
-    Claude to offer a cleanup while an open one is past the hard limit and the user hasn't dismissed this many; else it
-    only gives the count, in one line, so what was dismissed or accepted is never out of sight."""
+    """The note on the repo's smells, from a summary: none when smells are off, none is past the hard limit, every
+    severe one is accepted as known, or the user already dismissed this many. Otherwise asks Claude to raise them at a
+    natural point and offer a cleanup."""
     if setting("smells", repo) == "off" or not data or not data["severe"]:
+        return None
+    dismissed = data["severe"] <= load_json(repodata.at(repo) / repodata.DISMISSED, {}).get(repodata.tree_name(repo), -1)
+    if dismissed or not data.get("open_severe", data["severe"]):
         return None
     floor = "at least " if data.get("partial") else ""  # a scan that ran out of time counted only what it reached
     known = known_part(data.get("known") or 0)
-    dismissed = data["severe"] <= load_json(repodata.at(repo) / repodata.DISMISSED, {}).get(repodata.tree_name(repo), -1)
-    if dismissed or not data.get("open_severe", data["severe"]):
-        return (f"broom: {floor}{data['severe']} code smell(s) past the hard limit in this repo "
-                f"({data['total']} in all{known}). Don't raise a cleanup for them.")
     return (f"broom found {floor}{data['severe']} code smell(s) past the hard limit in this repo ({data['total']} in all"
             f"{known}; worst files: {', '.join(data['hotspots'])}). Don't interrupt the user's task for this: at a "
             "natural point, tell them and offer to clean up worst first. Don't clean up without their go-ahead: once "
             "they agree, load broom's clean skill, which is no command for them to type. If they say not now, run "
-            "`broom smells --dismiss`: broom then only gives the count until it grows.")
+            "`broom smells --dismiss`: broom then stays quiet at session start until the count grows.")
 
 
 def dismiss(repo: Path) -> str:
-    """Stop the session note asking for a cleanup in this repo until it has more severe smells than now; it still
-    gives the count. Returns the message to show."""
+    """Keep the session note quiet in this repo until it has more severe smells than now. Returns the message to
+    show."""
     data = summary(repo) or {"severe": 0}
     update_json(repodata.made_at(repo) / repodata.DISMISSED, {}, lambda seen: seen.update({repodata.tree_name(repo): data["severe"]}))
-    return (f"broom: the session note only gives the count, and asks for no cleanup, until this repo has more than "
-            f"{data['severe']} severe smell(s)")
+    return f"broom: the session note stays quiet until this repo has more than {data['severe']} severe smell(s)"

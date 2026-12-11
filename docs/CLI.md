@@ -123,7 +123,7 @@ Status: ✅ built · ⬜ planned
 | `--by` | `churn` ranks hotspots by smells and changes, `smells` by smells alone | `churn` |
 | `--only SMELL` | keep one kind of smell, repeatable | every kind |
 | `--json` | print JSON | off |
-| `--dismiss` | cut the session note to its count until the severe count grows | off |
+| `--dismiss` | keep the session note quiet until the severe count grows | off |
 
 With `--only function_lines` or `--only type_lines` alone, the list goes on under the limit until `--top` is full.
 

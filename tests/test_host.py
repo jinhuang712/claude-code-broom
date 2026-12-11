@@ -69,7 +69,9 @@ class AgyTest(BroomCase):
         injected = self.agy_hook("pre-invocation", {**self.common(r, "conv-edit"), "invocationNum": 1})
         steps = injected.get("injectSteps", [])
         self.assertEqual(len(steps), 1)
-        self.assertIn("F401", steps[0]["systemMessage"]["systemMessage"])
+        msg = steps[0]["systemMessage"]["systemMessage"]
+        self.assertIn(CARD, msg)
+        self.assertIn("F401", msg)
 
         again = self.agy_hook("pre-invocation", {**self.common(r, "conv-edit"), "invocationNum": 1})
         self.assertEqual(again, {}, "drained notice is not repeated")
@@ -109,7 +111,11 @@ class AgyTest(BroomCase):
         started = self.agy_hook("session", {**self.common(r, "conv-sess"), "hookEventName": "SessionStart"})
         steps = started.get("injectSteps", [])
         self.assertTrue(steps)
-        self.assertIn(CARD, steps[0]["systemMessage"]["systemMessage"])
+        msg = steps[0]["systemMessage"]["systemMessage"]
+        self.assertIn("/broom:setup", msg)
+        self.assertNotIn(CARD, msg)
+        self.assertEqual(self.cli(r, "setup", "--dismiss", env=self.agy_env).returncode, 0)
+        self.assertEqual(self.agy_hook("session", {**self.common(r, "conv-sess-quiet"), "hookEventName": "SessionStart"}), {})
 
         (r / "test_a.py").write_text("import unittest\nclass T(unittest.TestCase):\n    @unittest.skip('later')\n"
                                     "    def test_x(self): pass\n")

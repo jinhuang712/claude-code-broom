@@ -22,7 +22,7 @@ class SweepTest(BroomCase):
         f = r / "internal/util/z.go"
         f.write_text("package util\nfunc  Z( ) {  }\n")
         payload = {"session_id": "s1", "cwd": str(r), "tool_name": "Write", "tool_input": {"file_path": str(f)}}
-        self.assertEqual(self.hook("edit", payload, format_on="commit"), {})
+        self.assertEqual(self.noted(self.hook("edit", payload, format_on="commit")), "")
         self.assertIn("func  Z", f.read_text())
         self.assertEqual(self.hook("edit", payload), {})
         self.assertEqual(f.read_text(), "package util\n\nfunc Z() {}\n")

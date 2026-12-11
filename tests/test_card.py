@@ -1,58 +1,62 @@
-"""The limits card: the bar told to Claude at session start, from the repo's own numbers."""
+"""The limits card: the slimmed bar told once per session or subagent on its first code edit."""
 
 from __future__ import annotations
 
 import json
+import unittest
 from pathlib import Path
 
-from support import CARD, BroomCase
+from support import CARD, HAS_PY, BroomCase
 
 BAR = (
-    "broom's bar in this repo, for the code you write or touch: functions up to 50 lines (hard limit 100), files up "
-    "to 400 (1000), test files up to 800 (2000), parameters up to 5 (8), nesting up to 4 (6), complexity up to 10 "
-    "(20). A length counts code lines: comment lines and blank lines are free. A change is also blocked "
-    "when it adds a lint suppression without a reason, a swallowed error or commented-out code. In test files only a "
-    "skipped test, a broad or missing assertion, a swallowed error and a suppression stop a change. A commit and a "
-    "turn's end stop on code past the first number, as on most smells a change adds, until it is fixed or accepted "
-    'with `broom known --accept "<why>"`: trying again passes nothing. If the user must decide, `broom known --ask '
-    '"<question>"` and stop. Code already past its hard limit can\'t grow. '
-    "Run the project's tests after your last change to code: where a repo has tests, a turn's end stops without that. "
-    "For a repo's numbers ask broom before writing a script: "
-    "`broom stats` (lines, tests, coverage, suppressions, TODOs, what changes most), `broom smells` (smells, ranked; "
-    "`--only function_lines` for the longest functions), `broom diagnose` (the whole repo: with those, dead code, "
-    "missing doc comments, calls to deprecated APIs, duplicate tests and unused dependencies), `broom report` (what "
-    "was blocked, fixed and let through), `broom doctor` (tools)."
+    "broom's bar in this repo: functions up to 50 lines (hard limit 100), files up to 400 (1000), test files up to "
+    "800 (2000), parameters up to 5 (8), nesting up to 4 (6), complexity up to 10 (20). "
+    "Lengths count code lines (comments and blanks are free). "
+    "Also blocked if added: a lint suppression without a reason, a swallowed error or commented-out code. "
+    "In tests, only a skipped test, a broad or missing assertion, a swallowed error and a suppression stop a change. "
+    "Run the project's tests after your last code change."
 )
 
 
 class LimitsCardTest(BroomCase):
     def py_repo(self, config: dict = None) -> Path:
         extra = {".broom.json": json.dumps(config)} if config is not None else {}
-        return self.repo({"pyproject.toml": "[project]\nname = 'x'\n", "a.py": "x = 1\n", **extra})
+        return self.repo({"pyproject.toml": "[project]\nname = 'x'\n", "a.py": "x = 1\n", "b.py": "y = 2\n",
+                          "README.md": "hi\n", **extra})
 
-    def card(self, r: Path, session: str = "s1") -> str:
-        out = self.session(r, session, self.fake_path())
-        text = out.get("hookSpecificOutput", {}).get("additionalContext", "")
+    def edit(self, r: Path, name: str = "a.py", session: str = "s1", agent_id: str = "", **options: str) -> dict:
+        payload = {"session_id": session, "cwd": str(r), "tool_name": "Edit",
+                   "tool_input": {"file_path": str(r / name)}}
+        if agent_id:
+            payload["agent_id"] = agent_id
+        return self.hook("edit", payload, cwd=r, **options)
+
+    def card(self, r: Path, name: str = "a.py", session: str = "s1", agent_id: str = "", **options: str) -> str:
+        text = self.edit(r, name, session, agent_id=agent_id, **options).get("hookSpecificOutput", {}).get(
+            "additionalContext", "")
         return next((x for x in text.split("\n\n") if x.startswith(CARD)), "")
 
-    def test_the_card_gives_the_bar_the_repo_holds_code_to_and_needs_no_tool(self) -> None:
-        self.assertEqual(self.card(self.py_repo()), BAR, "the PATH holds only git and python3")
-
-    def test_the_card_comes_once_per_session_and_before_the_other_notes(self) -> None:
-        r = self.py_repo()
-        env = self.fake_path()
-        text = self.session(r, "s1", env)["hookSpecificOutput"]["additionalContext"]
-        self.assertTrue(text.startswith(BAR + "\n\n"), "before the offer of setup")
-        self.assertIn("/broom:setup", text)
-        self.assertEqual(self.session(r, "s1", env), {}, "once per session")
-        self.assertEqual(self.card(r, "s2"), BAR, "a new session hears it again")
-
-    def test_the_card_alone_is_what_a_repo_with_nothing_else_to_say_hears(self) -> None:
+    def test_session_start_stays_silent_and_first_code_edit_tells_card(self) -> None:
         r = self.py_repo()
         env = self.fake_path()
         self.assertEqual(self.cli(r, "setup", "--dismiss", env=env).returncode, 0)
-        self.assertEqual(self.session(r, "s1", env),
-                         {"hookSpecificOutput": {"hookEventName": "SessionStart", "additionalContext": BAR}})
+        self.assertEqual(self.session(r, "s1", env), {}, "SessionStart does not emit the limits card")
+        self.assertEqual(self.edit(r, "README.md", "s1"), {}, "non-code edit gets no card")
+        self.assertEqual(self.card(r, "a.py", "s1"), BAR)
+        self.assertEqual(self.edit(r, "b.py", "s1"), {}, "once per session per repo")
+        self.assertEqual(self.card(r, "a.py", "s2"), BAR, "a new session hears it again")
+        self.assertEqual(self.card(r, "a.py", "s1", agent_id="sub-1"), BAR, "each subagent hears it once")
+        self.assertEqual(self.edit(r, "b.py", "s1", agent_id="sub-1"), {})
+
+    def test_excluded_outside_repo_smells_off_and_check_on_off_emit_no_card(self) -> None:
+        r = self.py_repo({"exclude": ["gen/**"], "gen/g.py": "x = 1\n"})
+        self.assertEqual(self.edit(r, "gen/g.py"), {}, "excluded by .broom.json")
+        draft = self.tmp / "draft.py"
+        draft.write_text("x = 1\n")
+        self.assertEqual(self.hook("edit", {"session_id": "s1", "cwd": str(r), "tool_name": "Write",
+                                            "tool_input": {"file_path": str(draft)}}, cwd=r), {}, "outside any repo")
+        self.assertEqual(self.card(self.py_repo({"smells": "off"})), "", "smells are off")
+        self.assertEqual(self.edit(self.py_repo(), check_on="off"), {}, "check_on is off")
 
     def test_the_cards_numbers_are_the_repos_own(self) -> None:
         r = self.py_repo({"limits": {"function_lines": [30, 60], "file_lines": [200, 500], "params": [3, 6]}})
@@ -77,16 +81,22 @@ class LimitsCardTest(BroomCase):
                       "(6).", card)
         self.assertNotIn("functions up to", card)
         self.assertNotIn("complexity", card)
-        self.assertIn("adds a lint suppression without a reason or a swallowed error.", card)
+        self.assertIn("Also blocked if added: a lint suppression without a reason or a swallowed error.", card)
         self.assertNotIn("commented-out", card)
-        self.assertIn("A length counts code lines", card, "a file's length is still named")
+        self.assertIn("Lengths count code lines", card, "a file's length is still named")
         r = self.py_repo({"smells_off": ["suppression", "swallowed_error", "commented_code"]})
-        self.assertNotIn("A change is also blocked", self.card(r))
+        self.assertNotIn("blocked if added", self.card(r).lower())
         r = self.py_repo({"smells_off": ["function_lines", "file_lines"]})
-        self.assertNotIn("A length counts", self.card(r), "no length is named, so what one counts isn't said")
+        self.assertNotIn("Lengths count", self.card(r), "no length is named, so what one counts isn't said")
+        self.assertNotIn("Run the project's tests", self.card(self.py_repo({"smells_off": ["tests_not_run"]})))
+        self.assertNotIn("Run the project's tests", self.card(self.py_repo({"check_on": "commit"})))
 
-    def test_no_card_without_a_language_or_with_smells_off(self) -> None:
-        env = self.fake_path()
-        self.assertEqual(self.session(self.repo({"README.md": "hi\n"}), "s1", env), {}, "no language")
-        r = self.py_repo({"smells": "off"})
-        self.assertEqual(self.card(r), "", "smells are off")
+    @unittest.skipUnless(HAS_PY, "ruff missing")
+    def test_first_code_edit_with_lint_finding_combines_card_and_lint_once(self) -> None:
+        r = self.py_repo()
+        (r / "a.py").write_text("import os\nx = 1\n")
+        out = self.edit(r)
+        self.assertEqual(list(out), ["hookSpecificOutput"])
+        text = out["hookSpecificOutput"]["additionalContext"]
+        self.assertTrue(text.startswith(BAR + "\n\n"), text)
+        self.assertIn("F401", text)

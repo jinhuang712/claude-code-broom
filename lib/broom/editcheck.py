@@ -14,7 +14,6 @@ from __future__ import annotations
 from pathlib import Path
 from typing import TYPE_CHECKING, Callable, Dict, List, Optional
 
-from . import host
 from .config import setting
 from .gitutil import ChangedLines, git_root
 from .state import load_json, update_json
@@ -122,12 +121,10 @@ def light_check(path: Path, sd: Path, changed: ChangedLines) -> Optional[str]:
     return message(path, fresh) if fresh else None
 
 
-def after_edit(path: Path, sd: Path, *, format_it: bool, check_it: bool) -> None:
-    """Format the file just edited when `format_it`, then, when `check_it`, tell Claude what its fast linter finds on
-    the lines changed. The answer is context for Claude, never a block."""
+def after_edit(path: Path, sd: Path, *, format_it: bool, check_it: bool) -> Optional[str]:
+    """Format the file just edited when `format_it`, then, when `check_it`, return what its fast linter finds on
+    the lines changed (None when nothing to tell). Never blocks."""
     changed = ChangedLines()
     if format_it and format_after_edit(path, changed):
         changed.forget(path)  # the formatter moved lines: what differs from HEAD is asked again, for this file
-    text = light_check(path, sd, changed) if check_it else None
-    if text:
-        host.emit_context("PostToolUse", text, sd)
+    return light_check(path, sd, changed) if check_it else None

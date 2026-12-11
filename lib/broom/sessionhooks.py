@@ -1,9 +1,8 @@
 """The hooks at a session's start (SessionStart).
 
-- session: tell Claude the limits card (see card), and when the repo is missing tools or configs broom needs, ask
-  Claude to offer the user /broom:setup. Hooks can't ask the user anything themselves; Claude does, with the user's
-  consent. The smell note comes from a scan of HEAD, cached.
-- session-scan, an async hook: run that scan when there is none, then the check-up, then tell the findings still
+- session: speak only when there is an actionable notice — unanswered setup gaps (offering /broom:setup), open
+  non-dismissed severe smells from a cached scan of HEAD, or a repodata fallback note.
+- session-scan, an async hook: run the smell scan when there is none, then the check-up, then tell the findings still
   open in the repo (comeback).
 """
 
@@ -14,7 +13,6 @@ from pathlib import Path
 from typing import List, Optional
 
 from . import host, repodata
-from .card import limits_card
 from .checkup import check_up_time
 from .config import setting
 from .doctor import describe, diagnose_cached, new_gaps
@@ -24,8 +22,8 @@ from .state import append_line, read_lines, session_dir
 
 
 def hook_session(data: dict) -> None:
-    """Notes for Claude's first turn, which waits for this hook: so only what is quick, the cached doctor and the
-    smell counts of a scan that already ran. The limits card comes first, then the offer of setup, then the smells."""
+    """Notes for Claude's first turn, which waits for this hook: quiet when healthy, otherwise only actionable notices
+    from the cached doctor, cached smell counts, and repodata fallback."""
     repo = git_root(Path(data.get("cwd") or os.getcwd()).resolve())
     if repo is None:
         return
@@ -34,7 +32,7 @@ def hook_session(data: dict) -> None:
         return  # once per session: a compaction or /clear doesn't repeat it
     diagnosis = diagnose_cached(repo)
     smells = session_note(repo, cached_summary(repo))
-    notes = [n for n in (limits_card(repo, diagnosis), setup_note(repo, diagnosis), smells, repodata.note(repo)) if n]
+    notes = [n for n in (setup_note(repo, diagnosis), smells, repodata.note(repo)) if n]
     if smells:
         append_line(sd / "smells-noted.txt", str(repo))
     if notes:

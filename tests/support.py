@@ -22,7 +22,7 @@ BROOM = isolation.BROOM
 
 # What an idle hook has no use for: the command line, the linters and the commit gate, with all they import.
 HEAVY = ("broom.cli", "broom.checks", "broom.commitgate", "broom.smells", "broom.doctor")
-CARD = "broom's bar in this repo"  # how the limits card, told at session start, begins
+CARD = "broom's bar in this repo"  # how the limits card, told on the first code edit, begins
 GIT_ENV = {"GIT_AUTHOR_NAME": "t", "GIT_AUTHOR_EMAIL": "t@t", "GIT_COMMITTER_NAME": "t", "GIT_COMMITTER_EMAIL": "t@t"}
 # The 25 seconds one hook run may take are what a cold swift build uses up when other test files hold the cores: the
 # check is then skipped for a while and the next commit passes. A test of the budget sets its own.
@@ -256,7 +256,7 @@ class BroomCase(unittest.TestCase):
         return json.loads(r.stdout) if r.stdout.strip() else {}
 
     def noted(self, out: dict) -> str:
-        """What a session hook told Claude besides the limits card, which every repo with code gets once a session."""
+        """What a session or edit hook told Claude besides the limits card."""
         text = out.get("hookSpecificOutput", {}).get("additionalContext", "")
         return "\n\n".join(x for x in text.split("\n\n") if not x.startswith(CARD))
 

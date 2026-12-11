@@ -35,8 +35,8 @@ On a 2,376-file repo the scan took 13 to 36 seconds. On a 3,184-file repo it too
 <a id="spec-cleanup-the-note"></a>
 ## The note
 
-When smells past the hard limit exist, Claude is told to raise them at a natural point and offer a cleanup. It doesn't start a cleanup.
+When open smells past the hard limit exist and haven't been dismissed at this count, Claude is told to raise them at a natural point and offer a cleanup (with total and collapsed counts included). It doesn't start a cleanup.
 
-`broom smells --dismiss` records the count of severe smells. The note then gives only that count, in one line, and asks for no cleanup, until the count grows. The count holds the smells accepted as known, collapsed.
+`broom smells --dismiss` records the count of severe smells. Once dismissed, or once every severe smell is accepted as known, the session note stays quiet at session start until the count of severe smells grows. Totals in `broom smells`, `broom diagnose` and `broom sweep` still keep the collapsed counts.
 
 - broom offers a cleanup and never starts one (`offer-cleanup-never-start`)

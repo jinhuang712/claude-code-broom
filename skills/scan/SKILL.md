@@ -1,11 +1,25 @@
 ---
 name: scan
-description: Scan code with broom and list what it finds, fixing nothing - lint findings, type errors and code smells in a scope the user gives in their own words (the whole repo, a module, some files, the files changed lately, what's staged, a commit or this branch). Use for /broom:scan, or when asked to scan, check, lint or look over the quality of code without changing it.
-argument-hint: "[what to scan, in your words]"
+description: Scan code or get a repo's numbers with broom without changing files - lint findings, type errors, code smells, line and test counts, coverage, suppressions, TODOs, churn, longest functions, dead code, missing docs, deprecated APIs, unused dependencies, or gate/tool history. Use for /broom:scan, when asked to scan, check, lint, or look over code quality, or before writing a script to count or measure anything in a repo.
+argument-hint: "[what to scan or measure, in your words]"
 ---
 
-The user ran this command to see what is wrong, not to have it fixed. Change no file: no edit, no format, no
-`broom known --accept`. Get every finding from broom, and write no script. Run the commands from the repo root.
+The user ran this command to see what is wrong or to get a repo's numbers, not to have anything fixed. Change no file:
+no edit, no format, no `broom known --accept`. Get every number and finding from broom, and write no script. Run
+the commands from the repo root.
+
+## 0. Repo numbers (skip the full scan)
+
+When the user asks a specific question about the repo's numbers or hygiene rather than for a full scan, run only
+the command the question needs (add `--json` when data helps) and answer directly without running `broom sweep --all`:
+
+| Question | Command |
+|---|---|
+| Lines, tests, coverage, suppressions, TODOs, what changes most | `broom stats [paths]` |
+| Smells ranked, or longest functions / types | `broom smells [paths]` (`--only function_lines`, `--only type_lines`) |
+| Dead code, missing doc comments, deprecated APIs, duplicate tests, unused dependencies | `broom diagnose [paths]` |
+| What broom blocked, fixed, and let through | `broom report` |
+| Which tools and configs protect the repo | `broom doctor` |
 
 ## 1. Pick the scope
 
