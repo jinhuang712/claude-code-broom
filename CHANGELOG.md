@@ -2,6 +2,19 @@
 
 ---
 
+## 0.33.1 — 2026-12-11
+
+---
+
+### Changed
+
+- `SessionStart` now stays silent in healthy repos, speaking only on actionable notices (unanswered setup gaps, open non-dismissed severe smells, or repodata fallback notes).
+- Moved the limits card from `SessionStart` to the first code edit per session or subagent in a repo, slimmed to ~88 words (dropping escape-hatch boilerplate already shown at block sites and static command listings), with zero extra git subprocesses or heavy module imports.
+- Routed repo-number lookup (`broom stats`, `broom smells`, `broom diagnose`, `broom report`, `broom doctor`) through the `scan` skill so sessions answer repo questions without scripting and without a startup prompt table.
+- Dismissed severe smells (`broom smells --dismiss`) and repos whose severe smells are all accepted now stay quiet at `SessionStart` until the severe count grows, while totals in `broom smells`, `broom diagnose`, `broom sweep`, and active session notes still keep collapsed counts.
+
+---
+
 ## 0.33.0 — 2026-12-10
 
 ---
