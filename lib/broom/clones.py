@@ -1,6 +1,7 @@
 """Duplicate and dead code, found by jscpd 5. Both need the whole repo: new code that repeats old code anywhere,
 or code nothing anywhere uses. For duplicates, a base revision makes jscpd scan that tree too and mark the
-clones the base didn't have; dead code (JavaScript, TypeScript and Python) leaves out tests and entry points."""
+clones the base didn't have; dead code (JavaScript, TypeScript and Python) leaves out tests and entry points, and a
+file a Go or Rust program embeds is one when its caller says so (embeds.py)."""
 
 from __future__ import annotations
 
@@ -19,6 +20,7 @@ from .imports import import_lines
 SIDES = ("firstFile", "secondFile")  # the two copies in one of jscpd's clones
 FORMATS = "javascript,typescript,jsx,tsx,python,go,swift,rust,css,scss,less"
 TIMEOUT = 120
+GLOB_CHARS = "\\*?[]{}!"  # what jscpd's globs read; escaped, each matches itself
 
 
 @dataclass
@@ -127,12 +129,19 @@ def code_in(counted: Lines, side: dict) -> int:
     return last - first + 1 if lines is None else sum(first <= n <= last for n in lines)
 
 
-def find_unused(repo: Path, skip_dirs: List[str], notes: List[str]) -> List[Unused]:
-    """The dead code jscpd reports for the repo, as Unused rows; a jscpd that can't run adds a note and gives none."""
-    found = (run_jscpd(repo, ["--dead-code"], "basta-report.json", skip_dirs, notes) or {}).get("findings", [])
+def find_unused(repo: Path, skip_dirs: List[str], notes: List[str], entries: Iterable[str] = ()) -> List[Unused]:
+    """The dead code jscpd reports for the repo, as Unused rows; a jscpd that can't run adds a note and gives none.
+    Each of the files `entries` (relative to the repo) is an entry point, so it and what it imports are used."""
+    args = ["--dead-code", *(arg for rel in entries for arg in ("--entry", glob_literal(rel)))]
+    found = (run_jscpd(repo, args, "basta-report.json", skip_dirs, notes) or {}).get("findings", [])
     out = []
     for f in found:
         kind = str(f.get("category", "")).replace("unused-", "")
         what = "this file" if kind == "file" else f"{kind} `{f.get('name', '')}`"
         out.append(Unused(f.get("path", ""), int((f.get("start") or {}).get("line", 1)), what))
     return out
+
+
+def glob_literal(rel: str) -> str:
+    """A path as a jscpd glob that matches it alone: each character a glob reads escaped with a backslash."""
+    return "".join("\\" + c if c in GLOB_CHARS else c for c in rel)

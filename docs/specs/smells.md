@@ -147,7 +147,7 @@ A Go package variable that a function assigns is read from every file in the fol
 
 jscpd 5 scans every code file in the repo, and a clone's size is the code lines of the side measured that no import declaration spans. It reads the folder and not git, so a linked worktree that sits inside the repo is left out, since its files are the repo's own. Given the base ref it scans that tree too and marks the clones the base lacked. A clone counts when it is new and has a side in the change's files. jscpd gets a baseline only from a base git can resolve.
 
-Dead code comes from the same tool in TS/JS and Python, with tests and entry points left out, from golangci-lint's `unused` in Go, from rustc in Rust and from Swift's tree, where a `private` or `fileprivate` declaration no other token of its file names is dead. A finding counts on a line the change added, or in a new file. Generated code still counts as using code.
+Dead code comes from the same tool in TS/JS and Python, with tests and entry points left out, from golangci-lint's `unused` in Go, from rustc in Rust and from Swift's tree, where a `private` or `fileprivate` declaration no other token of its file names is dead. A finding counts on a line the change added, or in a new file. Generated code still counts as using code. jscpd follows imports alone, so a file that a Go program's `//go:embed` or a Rust program's `include_str!` or `include_bytes!` names outside tests is handed to it as an entry point. broom reads these from the tree and resolves each pattern as the go command does, so what such a file imports is used too.
 
 - Duplicate code is found across the whole repo with jscpd, and test-to-test clones don't count
 - Code marked legacy may be repeated by new code

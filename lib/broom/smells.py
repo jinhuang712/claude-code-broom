@@ -22,6 +22,7 @@ from .fixes import fix_lines
 from .change import Change
 from .clones import Clone, Unused, find_clones, find_unused
 from .codelines import CodeLines, code_lines
+from .embeds import embedded
 from .config import (
     DEAD_CODE, NIT, NOTED, SMELL_PRESENCE, for_tests as for_tests, moved as moved, repo_config, repo_limits, setting,
 )
@@ -239,6 +240,13 @@ def unused_smells(repo: Path, unused: List[Unused], scope: set, base: Optional[s
     return out
 
 
+def dead_code(repo: Path, keep: Maintained, notes: List[str]) -> List[Unused]:
+    """The dead code jscpd finds in the repo, where a file a Go or Rust program embeds is an entry point: the program
+    uses it, and it uses what it imports."""
+    skips = keep.dead_code_skips()
+    return find_unused(repo, skips, notes, embedded(repo, keep, skips, notes))
+
+
 def touched_function(repo: Path, f: Found, lines: Set[int], lim: RepoLimits) -> List[Smell]:
     """A long function in the real tree whose first line the change didn't add, as the touched hint when a changed
     line lies in it (the length is what its row says, which only a function's length does). No copy of the base says
@@ -326,7 +334,7 @@ def find_smells(repo: Path, files: List[Path], base: Optional[str],
         before = pool.submit(rows.measure, Path(tmp) / "before", old_text, []) if old_text else None
         clones = None if "duplicate_lines" in off else pool.submit(
             find_clones, repo, base, lim.measured["duplicate_lines"][0] + 1, keep.clone_skips(), notes)
-        unused = None if DEAD_CODE in off else pool.submit(find_unused, repo, keep.dead_code_skips(), notes)
+        unused = None if DEAD_CODE in off else pool.submit(dead_code, repo, keep, notes)
         unmeasured = [] if base else None  # a base with no file at it makes every row new; no base, a sweep
         old_rows = with_skips(before.result() if before else unmeasured, old_text, notes)
         rows_now = drop_import_growth(now.result(), now_text, old_text, notes) + skip_rows(now_text, notes)

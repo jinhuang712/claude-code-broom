@@ -1,0 +1,18 @@
+# The path a Rust program reads a file into itself by, `include_str!("…")` or `include_bytes!("…")` (embeds.py): a
+# string literal that is the macro's own argument, so a path built by `concat!` or `env!` is never taken for one.
+id: rust-include
+language: rust
+message: a file the program includes
+metadata: {smell: include}
+rule:
+  pattern: $TEXT
+  any:
+    - kind: string_literal
+    - kind: raw_string_literal
+  inside:
+    kind: token_tree
+    inside:
+      kind: macro_invocation
+      has:
+        field: macro
+        regex: '^((::)?(std|core)::)?include_(str|bytes)$'

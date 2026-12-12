@@ -1,0 +1,11 @@
+# A `//go:embed` directive (embeds.py): the comment node, at the top of a file where Go reads it, so a directive in
+# a string or a block comment is never one. Its patterns name files the program carries, which jscpd would call dead.
+id: go-embed
+language: Go
+message: a go:embed directive
+metadata: {smell: embed}
+rule:
+  kind: comment
+  pattern: $TEXT
+  regex: '^//go:embed[ \t]'
+  inside: {kind: source_file}
