@@ -37,8 +37,8 @@ broom is built from host plugin parts — Claude Code's `.claude-plugin/`, `hook
 
 **Shaped by** (2):
 
-- broom is one plugin of its own instead of a bundle of existing ones (`one-plugin-of-its-own`)
-- One plugin serves Claude Code and Antigravity through a thin host adapter (`one-plugin-for-cc-and-agy`)
+- broom is one plugin of its own instead of a bundle of existing ones
+- One plugin serves Claude Code and Antigravity through a thin host adapter
 
 ---
 
@@ -58,12 +58,12 @@ Every Bash call, edit and turn end starts a hook, and most have nothing to check
 
 **Shaped by** (1):
 
-- The commit hook reads every Bash call instead of matching `if` patterns (`every-bash-call`)
+- The commit hook reads every Bash call instead of matching `if` patterns
 
 **Checked by** (2):
 
-- T1: An idle Bash call costs 15 ms at most (`eval-t1-idle-bash`)
-- T2: An idle Python hook costs 50 ms at most (`eval-t2-idle-python`)
+- T1: An idle Bash call costs 15 ms at most
+- T2: An idle Python hook costs 50 ms at most
 
 ---
 
@@ -83,13 +83,13 @@ A hook that runs long makes the session feel stuck, and a tool left compiling ta
 
 **Shaped by** (3):
 
-- A hook's tools are kept to a quarter of the cores, not lowered in priority (`thread-caps`)
-- A command writes to files, not pipes (`files-not-pipes`)
-- A hook run is cut at 30 seconds instead of waiting for its tools (`thirty-second-hook`)
+- A hook's tools are kept to a quarter of the cores, not lowered in priority
+- A command writes to files, not pipes
+- A hook run is cut at 30 seconds instead of waiting for its tools
 
 **Checked by** (1):
 
-- T3: A hook run takes 30 seconds at most (`eval-t3-hook-timeout`)
+- T3: A hook run takes 30 seconds at most
 
 ---
 
@@ -109,16 +109,16 @@ A legacy repo holds more old warnings than any change adds, and noise teaches Cl
 
 **Shaped by** (6):
 
-- A smell counts when the change pushed it past a limit, not whenever it grew (`smell-pushed-past-limit`)
-- A renamed file is measured against its old path, and import-only growth doesn't count (`renames-and-imports`)
-- An occurrence smell counts when the change raises the count in a file (`occurrence-by-count`)
-- Dead code counts only on lines the change added (`dead-code-added-lines`)
-- A change is told the old smells in the code it touches (`touched-code-old-smells`)
-- A length counts code lines, not the lines of a file (`code-lines-for-length`)
+- A smell counts when the change pushed it past a limit, not whenever it grew
+- A renamed file is measured against its old path, and import-only growth doesn't count
+- An occurrence smell counts when the change raises the count in a file
+- Dead code counts only on lines the change added
+- A change is told the old smells in the code it touches
+- A length counts code lines, not the lines of a file
 
 **Checked by** (1):
 
-- R1: No old warning blocks Claude (`eval-r1-no-old-warning`)
+- R1: No old warning blocks Claude
 
 ---
 
@@ -154,17 +154,17 @@ A linter can be wrong, an issue can predate the change, and a refactor can belon
 
 **Shaped by** (6):
 
-- Every finding passes fixed, or accepted with a reason (`reason-for-every-pass`)
-- A smell past the hard limit blocks like a type error (`severe-smells-block`)
-- Trying again passes nothing, and three blocks end in a loud give-up (`no-pass-on-second-try`)
-- An open finding comes back until it ends (`come-back-until-ended`)
-- A known issue never expires (`known-issues-never-expire`)
-- A standing smell is accepted with the user's agreement (`standing-smells-accepted`)
+- Every finding passes fixed, or accepted with a reason
+- A smell past the hard limit blocks like a type error
+- Trying again passes nothing, and three blocks end in a loud give-up
+- An open finding comes back until it ends
+- A known issue never expires
+- A standing smell is accepted with the user's agreement
 
 **Checked by** (2):
 
-- R2: A false positive costs one round (`eval-r2-false-positive`)
-- R5: Nothing is waved through (`eval-r5-nothing-waved`)
+- R2: A false positive costs one round
+- R5: Nothing is waved through
 
 ---
 
@@ -184,10 +184,10 @@ The machine and the repo are the user's. Hooks can't ask, so they tell Claude, a
 
 **Shaped by** (4):
 
-- broom offers a cleanup and never starts one (`offer-cleanup-never-start`)
-- Setup answers are remembered by kind of gap for every repo (`answers-by-kind`)
-- A tool broom can do without is listed and never asked for (`optional-tools-never-asked`)
-- Known vulnerabilities are looked up only on request (`vulnerabilities-on-request`)
+- broom offers a cleanup and never starts one
+- Setup answers are remembered by kind of gap for every repo
+- A tool broom can do without is listed and never asked for
+- Known vulnerabilities are looked up only on request
 
 ---
 
@@ -223,13 +223,13 @@ A text pattern holds only for the code its author thought of, and code varies wi
 
 **Shaped by** (3):
 
-- Smells are read from a syntax tree: the language's own parser, else ast-grep (`smells-from-syntax-trees`)
-- A Go rule flags what its message says (`go-rules-flag-their-message`)
-- More rot is counted, each from what parses it (`rot-read-from-trees`)
+- Smells are read from a syntax tree: the language's own parser, else ast-grep
+- A Go rule flags what its message says
+- More rot is counted, each from what parses it
 
 **Checked by** (1):
 
-- R6: No check reads code by a text pattern (`eval-r6-no-text-patterns`)
+- R6: No check reads code by a text pattern
 
 ---
 
@@ -249,12 +249,12 @@ A rule by the clock brings a finding back with its code unchanged, or lets one g
 
 **Shaped by** (2):
 
-- A known issue never expires (`known-issues-never-expire`)
-- No rule turns on the clock (`no-clock-rules`)
+- A known issue never expires
+- No rule turns on the clock
 
 **Checked by** (1):
 
-- R7: No rule turns on the clock (`eval-r7-no-clock`)
+- R7: No rule turns on the clock
 
 ---
 
@@ -274,9 +274,9 @@ A total that leaves out what Claude accepted reads cleaner than the code is. So 
 
 **Shaped by** (2):
 
-- What Claude hides is collapsed and still counts (`collapsed-still-counts`)
-- SessionStart stays silent when nothing needs action (`sessionstart-stays-silent-when-nothing`)
+- What Claude hides is collapsed and still counts
+- SessionStart stays silent when nothing needs action
 
 **Checked by** (1):
 
-- R8: What is hidden still counts (`eval-r8-hidden-counts`)
+- R8: What is hidden still counts

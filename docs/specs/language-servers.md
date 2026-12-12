@@ -33,8 +33,8 @@ broom's own copy lives under its data directory. The command that installs its d
 
 The choice follows the session's directory: one server per session, so a monorepo gets the TypeScript at its root.
 
-- typescript-language-server is the TypeScript server, and `tsc --lsp` the fallback (`typescript-server-choice`)
-- broom's own copy holds the TypeScript server too (`own-typescript-server`)
+- typescript-language-server is the TypeScript server, and `tsc --lsp` the fallback
+- broom's own copy holds the TypeScript server too
 
 ---
 

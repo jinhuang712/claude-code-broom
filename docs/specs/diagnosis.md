@@ -49,8 +49,8 @@ Each tool gets five minutes. One that isn't installed is named once with its ins
 
 Known vulnerabilities come from osv-scanner, which sends the names and versions of the packages in the lockfiles to a public database. Nothing starts it but the `--vulnerabilities` flag. A lockfile it gives in several results is one row. A fix that the database names by a commit is left out, since it is no version.
 
-- A tool broom can do without is listed and never asked for (`optional-tools-never-asked`)
-- Known vulnerabilities are looked up only on request (`vulnerabilities-on-request`)
+- A tool broom can do without is listed and never asked for
+- Known vulnerabilities are looked up only on request
 
 ---
 

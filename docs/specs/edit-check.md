@@ -20,7 +20,7 @@ Only what judges one file in tens of milliseconds runs here: ruff · oxlint with
 
 What needs a build, a Node start with a project's own plugins or the whole repo waits for the commit: clippy · golangci-lint · tsc · swift build · ESLint · stylelint · jscpd.
 
-- After an edit broom formats and runs what is judged in milliseconds (`light-check-after-edit`)
+- After an edit broom formats and runs what is judged in milliseconds
 
 ---
 
