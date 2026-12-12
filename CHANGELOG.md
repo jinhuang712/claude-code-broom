@@ -2,6 +2,16 @@
 
 ---
 
+## 0.33.2 — 2026-12-12
+
+---
+
+### Fixed
+
+- A file that a Go program embeds with `//go:embed`, or that a Rust program reads with `include_str!` or `include_bytes!`, no longer gets the dead-code nit "this file is never used outside tests", and neither does a file that only such a file imports. broom reads the directives and macros from the syntax tree in code outside tests, resolves each pattern as the go command does (a file, a folder, a wildcard, `all:`, several patterns in one directive), and gives the JavaScript, TypeScript and Python files among them to jscpd as entry points. Files loaded by path, such as an HTML page's `<script src>`, still read as dead.
+
+---
+
 ## 0.33.1 — 2026-12-11
 
 ---
